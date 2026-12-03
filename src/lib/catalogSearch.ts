@@ -42,3 +42,54 @@ export function searchTextParts(text: string, query: string): { text: string; ma
   if (cursor < text.length) parts.push({ text: text.slice(cursor), match: false });
   return parts.length ? parts : [{ text, match: false }];
 }
+
+/* ---------- Gõ tắt tên xe ("cx5 2020", "mec c300", "vf8") ---------- */
+
+/** Tên gõ tắt phổ biến → tên đầy đủ trong danh mục. Chỉ khớp nguyên từ, không phân biệt dấu/hoa thường. */
+const BRAND_ALIASES: Record<string, string> = {
+  mec: "mercedes",
+  merc: "mercedes",
+  benz: "mercedes",
+  toyo: "toyota",
+  huyndai: "hyundai",
+  hundai: "hyundai",
+  vin: "vinfast",
+  vf: "vinfast",
+  mazda: "mazda",
+  lexus: "lexus",
+};
+
+const YEAR_TOKEN = /^(19|20)\d{2}$/;
+const MAX_NAME_VARIANTS = 5;
+
+export type SearchTerms = { names: string[]; years: string[] };
+
+/**
+ * Biến một câu gõ tay thành các mẫu tìm có thể khớp tên thật trong danh mục.
+ * - Token năm (2018, 2020…) tách riêng để so với "năm sản xuất" của đời xe.
+ * - "cx5" ↔ "cx-5" ↔ "cx 5": thử cả ba dạng vì tên trong danh mục không thống nhất.
+ * - Từ gõ tắt hãng ("mec") được mở rộng thêm một dạng ("mercedes").
+ * Số mẫu bị chặn để không tăng tải truy vấn; số lần gọi database vẫn như cũ.
+ */
+export function expandSearchTerm(query: string): SearchTerms {
+  const tokens = query.trim().split(/\s+/).filter(Boolean);
+  const years = tokens.filter((token) => YEAR_TOKEN.test(token));
+  const rest = tokens.filter((token) => !YEAR_TOKEN.test(token));
+  const base = rest.join(" ").trim();
+  if (!base) return { names: years.length ? [] : [query.trim()].filter(Boolean), years };
+
+  const variants = new Set<string>([base]);
+  // "cx5" → "cx-5", "cx 5"
+  const spaced = base.replace(/([a-zA-Z])(\d)/g, "$1 $2");
+  const dashed = base.replace(/([a-zA-Z])(\d)/g, "$1-$2");
+  // "cx 5" / "cx-5" → "cx5"
+  const joined = base.replace(/([a-zA-Z])[\s-](\d)/g, "$1$2");
+  [spaced, dashed, joined].forEach((variant) => variants.add(variant));
+
+  // Gõ tắt hãng: thay từ đầu tiên nếu nằm trong bảng.
+  const [first = "", ...others] = rest;
+  const alias = BRAND_ALIASES[fold(first)];
+  if (alias && alias !== fold(first)) variants.add([alias, ...others].join(" "));
+
+  return { names: [...variants].slice(0, MAX_NAME_VARIANTS), years };
+}

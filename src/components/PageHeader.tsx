@@ -24,7 +24,7 @@ export function PageHeader({ title }: { title: string }) {
         type="button"
         aria-label="Quay lại"
         onClick={goBack}
-        className="flex size-10 items-center justify-center rounded-full text-foreground transition-colors active:bg-secondary"
+        className="flex size-11 items-center justify-center rounded-full text-foreground transition-colors active:bg-secondary"
       >
         <ChevronLeft className="size-6" />
       </Button>

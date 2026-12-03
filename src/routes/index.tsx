@@ -16,6 +16,7 @@ import { categoriesQueryOptions } from "@/data/catalog.queries";
 import { SEARCH_MIN_LENGTH, searchQueryOptions } from "@/data/search.queries";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { SmartImage } from "@/components/SmartImage";
+import { CatalogRouteError } from "@/components/catalog/RouteError";
 import { PageSkeleton } from "@/components/CatalogSkeleton";
 import { HOME_BANNER_KEY, settingsQueryOptions } from "@/data/settings.api";
 import { imageUrl } from "@/lib/imageUrl";
@@ -65,6 +66,7 @@ export const Route = createFileRoute("/")({
   }),
   component: Home,
   pendingComponent: PageSkeleton,
+  errorComponent: CatalogRouteError,
 });
 
 function Home() {

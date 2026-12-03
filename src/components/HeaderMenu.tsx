@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   ClipboardList,
+  Moon,
+  Sun,
   ImageOff,
   Link2,
   LogIn,
@@ -11,7 +13,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { settingsQueryOptions } from "@/data/settings.api";
+import { THEME_MODE_KEY, parseMode } from "@/lib/themeEngine";
+import { applyScheme, readScheme, type Scheme } from "@/lib/colorScheme";
 import { supabase } from "@/integrations/supabase/client";
 import { displayLogin } from "@/lib/username";
 import { useAdmin } from "@/hooks/useAdmin";
@@ -69,6 +74,16 @@ export function HeaderMenu() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const pendingCount = usePendingDealerApplications(canSettings);
+  // Khách chọn sáng/tối riêng trên thiết bị; ẩn khi admin đã đặt giao diện sáng cố định.
+  const { data: settings } = useQuery(settingsQueryOptions);
+  const adminLight = parseMode(settings?.[THEME_MODE_KEY]) === "light";
+  const [scheme, setScheme] = useState<Scheme>("default");
+  useEffect(() => setScheme(readScheme()), []);
+  const toggleScheme = () => {
+    const next: Scheme = scheme === "light" ? "default" : "light";
+    applyScheme(next);
+    setScheme(next);
+  };
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user.email ?? null));
@@ -131,6 +146,17 @@ export function HeaderMenu() {
           </SheetHeader>
 
           <div className="mt-4 space-y-3 pb-4">
+            {adminLight ? null : (
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                aria-pressed={scheme === "light"}
+                onClick={toggleScheme}
+              >
+                {scheme === "light" ? <Moon className="size-4" /> : <Sun className="size-4" />}
+                {scheme === "light" ? "Chuyển về giao diện tối" : "Dùng giao diện sáng"}
+              </Button>
+            )}
             {email ? (
               <>
                 <div className="flex items-center gap-3 rounded-xl border border-border p-3">

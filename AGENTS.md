@@ -33,7 +33,7 @@
 - Customer share reads use read_catalog_share with an explicit public-field projection and no dealer-price joins; shared cards never load dealer prices even for staff.
 - Catalog history is captured by append-only database triggers for every catalog write path; restoration only reverses updates after a locked equality check against the saved after-state, to avoid overwriting newer edits or cascading deletions.
 - Product warnings are confirmable at add/edit and Excel review boundaries; they never change entered prices or silently block valid exceptions.
-- Catalog installation is manifest-only with an account-gated HomeScreenInvite using WorkflowProvider identity; native browser prompts and platform instructions replace APK downloads without new auth subscriptions or offline caches.
+- Catalog installation is manifest-only with an account-gated HomeScreenInvite using WorkflowProvider identity; native browser prompts and platform instructions replace APK downloads without new auth subscriptions; the only offline cache is the bounded public-page/image/asset worker below.
 - Immersive media (360°/3D/photos/video/compare) lives in immersive_scenes keyed by series/node with optional product; drafts stay in the private immersive-drafts bucket and publishing copies files to immersive-media (read via signed URLs, since public buckets are blocked), so drafts never leak and published files are immutable copies.
 - Immersive viewers (Marzipano, three.js) and the admin manager are lazy chunks loaded only after viewport proximity plus explicit user activation; scenes without media are hidden from guests, and LED recolouring, zones, effects and saved presets are offered only for GLB materials the admin configured; 360° LED colour chips switch between real tagged photos, never simulated ones.
 - GLB loading attaches self-hosted Draco decoders (/public/draco, copied from three) and three's MeshoptDecoder inside the lazy ModelViewer chunk; KTX2 is not supported yet. Why: no third-party CDN at runtime.
@@ -41,3 +41,8 @@
 - Panorama viewer keeps only the current and one previous Marzipano scene (planSceneRetention) to bound GPU/RAM on mobile.
 - Vercel/`VITE_IMMERSIVE_DEMO=off` builds delete `demo/` from build output via a Vite closeBundle plugin, so demo assets never ship to production.
 - Route files must not share non-exported helpers between loader and component; put shared queryOptions in src/data/* (TanStack route splitting breaks otherwise).
+- Offline is `public/sk-sw.js` (registered only in production): hashed /assets cache-first, images stale-while-revalidate, public HTML network-first with `offline.html` fallback, capped entries; it never caches API/Supabase/auth/admin. `public/sw.js` stays as the legacy-cache retirement script.
+- Viewer light/dark choice is only `data-scheme="light"` on <html> (boot script + `src/lib/colorScheme.ts`); its colours come from the light block in `buildThemeCss`, hidden when admin already forces light mode.
+- Search shorthand ("cx5 2020", "mec c300") is expanded by pure `expandSearchTerm`; search.queries merges variants with `or` inside the same four queries, so read count and debounce are unchanged. Voice input is feature-detected (`useVoiceInput`) and never SSR-rendered.
+- Public list/route failures use shared EmptyState/ErrorState and CatalogRouteError (retry via router.invalidate); route-specific skeletons live in CatalogSkeleton.
+

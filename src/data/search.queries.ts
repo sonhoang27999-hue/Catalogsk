@@ -12,6 +12,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "./catalog";
 import { normalize, type SearchResult } from "./catalog.repository";
+import { expandSearchTerm } from "@/lib/catalogSearch";
 
 /** Giữ chuỗi select ở dạng `string` để TypeScript không phải phân tích kiểu (tăng tốc typecheck). */
 const sel = (s: string): string => s;
@@ -64,14 +65,24 @@ type ProdRow = {
 export async function searchCatalogServer(query: string): Promise<SearchResult[]> {
   const term = query.trim();
   if (term.length < SEARCH_MIN_LENGTH) return [];
-  const p = like(term);
+  // Gõ tắt ("cx5 2020", "mec c300"): mở rộng thành vài mẫu tên + token năm, vẫn trong CÙNG
+  // số truy vấn như trước (mỗi bảng một lần, gộp bằng `or`).
+  const expanded = expandSearchTerm(term);
+  const names = expanded.names.length ? expanded.names : [term];
+  const nameOr = (...columns: string[]) =>
+    names.flatMap((n) => columns.map((c) => `${c}.ilike.${like(n)}`)).join(",");
+  const modelOr = [
+    nameOr("name"),
+    ...expanded.years.map((y) => `years.ilike.${like(y)}`),
+    ...(expanded.years.length ? [] : [`years.ilike.${like(term)}`]),
+  ].join(",");
 
   // Sắp xếp kèm khoá phụ (created_at, id) để kết quả ổn định khi `sort` trùng nhau.
   const [catsRes, seriesRes, modelsRes, prodsRes] = await Promise.all([
     supabase
       .from("categories")
       .select(sel("id, slug, name, image_key, image_url"))
-      .ilike("name", p)
+      .or(nameOr("name"))
       .order("sort")
       .order("created_at")
       .order("id")
@@ -80,7 +91,7 @@ export async function searchCatalogServer(query: string): Promise<SearchResult[]
     supabase
       .from("series")
       .select(sel("id, slug, name, image_key, image_url, categories!inner(slug, name)"))
-      .ilike("name", p)
+      .or(nameOr("name"))
       .order("sort")
       .order("created_at")
       .order("id")
@@ -93,7 +104,7 @@ export async function searchCatalogServer(query: string): Promise<SearchResult[]
           "id, slug, name, years, image_key, image_url, series!inner(slug, name, categories!inner(slug))",
         ),
       )
-      .or(`name.ilike.${p},years.ilike.${p}`)
+      .or(modelOr)
       .order("sort")
       .order("created_at")
       .order("id")
@@ -106,7 +117,7 @@ export async function searchCatalogServer(query: string): Promise<SearchResult[]
           "id, name, brand, form_code, image_key, image_url, node_id, categories(slug), nodes(categories(slug)), models(slug, series(slug, name, categories(slug)))",
         ),
       )
-      .or(`name.ilike.${p},brand.ilike.${p},form_code.ilike.${p}`)
+      .or(nameOr("name", "brand", "form_code"))
       .order("sort")
       .order("created_at")
       .order("id")

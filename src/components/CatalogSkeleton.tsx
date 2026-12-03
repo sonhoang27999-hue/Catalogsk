@@ -40,3 +40,24 @@ export function PageSkeleton() {
     </div>
   );
 }
+
+/** Danh sách đời xe: header + lưới thẻ (đúng bố cục trang hãng xe). */
+export function GridPageSkeleton() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Đang tải danh sách">
+      <Skeleton className="h-14 w-full rounded-none" />
+      <Skeleton className="mx-3 mt-3 h-11 rounded-md" />
+      <GridSkeleton count={12} />
+    </div>
+  );
+}
+
+/** Danh sách sản phẩm: header + thanh lọc + các thẻ ảnh lớn (đúng bố cục trang sản phẩm). */
+export function ProductPageSkeleton() {
+  return (
+    <div role="status" aria-busy="true" aria-label="Đang tải sản phẩm">
+      <Skeleton className="h-14 w-full rounded-none" />
+      <ProductListSkeleton count={3} />
+    </div>
+  );
+}

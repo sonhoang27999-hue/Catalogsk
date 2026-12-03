@@ -278,14 +278,17 @@ export function buildThemeCss(data: Record<string, string> | undefined): string 
 
   let css = `:root.dark,:root{${base.join(";")}}`;
 
+  const accent = HEX.test(s[THEME_ACCENT_KEY] ?? "")
+    ? s[THEME_ACCENT_KEY]!
+    : toHex(s["theme_brand"] ?? "", "#3f6fd8");
+  const lvl = Number(s[THEME_BG_LEVEL_KEY] ?? 20);
+  const lightDecls = paletteDecls(generatePalette(accent, "light", Number.isFinite(lvl) ? lvl : 20)).join(";");
   if (mode === "auto") {
-    const accent = HEX.test(s[THEME_ACCENT_KEY] ?? "")
-      ? s[THEME_ACCENT_KEY]!
-      : toHex(s["theme_brand"] ?? "", "#3f6fd8");
-    const lvl = Number(s[THEME_BG_LEVEL_KEY] ?? 20);
-    const light = generatePalette(accent, "light", Number.isFinite(lvl) ? lvl : 20);
-    css += `@media (prefers-color-scheme: light){:root.dark,:root{${paletteDecls(light).join(";")}}}`;
+    css += `@media (prefers-color-scheme: light){:root.dark,:root{${lightDecls}}}`;
   }
+  // Khách tự chọn "chế độ sáng" (data-scheme do src/lib/colorScheme.ts đặt): cùng bảng màu
+  // sáng với chế độ auto, nên lưu/xem trước/khách chọn không bao giờ lệch nhau.
+  css += `:root[data-scheme="light"].dark,:root[data-scheme="light"]{${lightDecls}}`;
 
   const off: string[] = [];
   if (!fx.title.on) off.push(".sk-title-sweep::after{display:none!important}");

@@ -52,7 +52,7 @@ export function ProductActions({id,name}: {id:string;name:string}) {
   const workflow = useWorkflow(); if (!workflow) return null;
   const liked = workflow.favorites.includes(id); const picked = id in workflow.selected;
   return <div className="flex items-center justify-end gap-1 px-3 py-1">
-    <Button variant="ghost" size="icon" className={liked ? 'text-gold' : 'text-muted-foreground'} aria-label={`${liked ? 'Bỏ yêu thích' : 'Yêu thích'} ${name}`} title={liked ? 'Bỏ yêu thích' : 'Yêu thích'} aria-pressed={liked} onClick={() => workflow.favorite(id)}><Heart className="size-4" fill={liked ? 'currentColor' : 'none'} /></Button>
+    <Button variant="ghost" size="icon" className={`size-11 ${liked ? 'text-gold' : 'text-muted-foreground'}`} aria-label={`${liked ? 'Bỏ yêu thích' : 'Yêu thích'} ${name}`} title={liked ? 'Bỏ yêu thích' : 'Yêu thích'} aria-pressed={liked} onClick={() => workflow.favorite(id)}><Heart className="size-4" fill={liked ? 'currentColor' : 'none'} /></Button>
     {workflow.userId ? <Button variant={picked ? 'secondary' : 'ghost'} size="sm" aria-pressed={picked} onClick={() => workflow.select(id,name)}><ListPlus className="size-4" />{picked ? 'Đã chọn' : 'Chọn gửi khách'}</Button> : null}
   </div>;
 }
