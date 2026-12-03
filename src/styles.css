@@ -1021,3 +1021,24 @@ html.sk-viewer-full .sk-page-enter {
   .sk-catalog.sk-vehicle-drawer, .sk-catalog.sk-vehicle-drawer ~ [data-vaul-overlay] { animation: none !important; transition: none !important; }
   .sk-catalog.sk-filter-drawer, .sk-catalog .sk-filter-count { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Truy cập: skip link + focus rõ ràng cho bàn phím ---------- */
+.sk-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  transform: translateY(-200%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--ring);
+  font-size: 14px;
+  font-weight: 600;
+}
+.sk-skip-link:focus { transform: translateY(0); }
+.sk-catalog :where(a, button, [role="option"], input, summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

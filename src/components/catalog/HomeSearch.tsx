@@ -81,7 +81,7 @@ export function HomeSearch({ value, onChange, categories, results, loading, tooS
         </div>
         {!tooShort && !loading && !results.length ? <div className="py-4 text-center">
           <Search className="mx-auto mb-3 size-8 text-gold" />
-          <h2 className="break-words text-base font-semibold">{failed ? "Chưa tải được kết quả" : `Chưa thấy “${value.trim()}”`}</h2>
+          <h2 role={failed ? "alert" : undefined} className="break-words text-base font-semibold">{failed ? "Chưa tải được kết quả" : `Chưa thấy “${value.trim()}”`}</h2>
           <p className="mt-2 mb-4 text-sm text-muted-foreground">Thử gõ ngắn hơn, chỉ tên hãng hoặc dòng xe</p>
           {brandChips(0, false)}
           {contact ? <Button asChild variant="secondary" className="mt-4 text-gold"><a href={zaloHref(contact.zalo)} target="_blank" rel="noopener noreferrer"><MessageCircle />Hỏi tư vấn qua Zalo</a></Button> : null}

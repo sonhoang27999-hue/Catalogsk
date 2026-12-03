@@ -1,6 +1,7 @@
-import { Search, X } from "lucide-react";
+import { Mic, Search, X } from "lucide-react";
 import type { KeyboardEventHandler } from "react";
 import { Button } from "@/components/ui/button";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 
 export function SearchBar({
   value,
@@ -17,6 +18,8 @@ export function SearchBar({
   controls?: string;
   activeDescendant?: string | undefined;
 }) {
+  // Nói tên xe thay vì gõ — chỉ hiện khi trình duyệt hỗ trợ (Chrome/Safari/Android).
+  const voice = useVoiceInput(onChange);
   return (
     <div className="relative">
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -33,16 +36,28 @@ export function SearchBar({
         aria-expanded={controls ? expanded : undefined}
         aria-controls={controls && expanded ? controls : undefined}
         aria-activedescendant={activeDescendant}
-        className="h-11 w-full rounded-md border border-border bg-card pr-9 pl-9 text-sm outline-none placeholder:text-muted-foreground lux-search"
+        className="h-11 w-full rounded-md border border-border bg-card pr-11 pl-9 text-sm outline-none placeholder:text-muted-foreground lux-search"
       />
       {value ? (
         <Button variant="ghost" size="icon"
           type="button"
           aria-label="Xoá tìm kiếm"
           onClick={() => onChange("")}
-          className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground active:bg-secondary"
+          className="absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground active:bg-secondary"
         >
           <X className="size-4" />
+        </Button>
+      ) : voice.supported ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          type="button"
+          aria-label={voice.listening ? "Dừng nghe" : "Tìm bằng giọng nói"}
+          aria-pressed={voice.listening}
+          onClick={voice.listening ? voice.stop : voice.start}
+          className={`absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-md ${voice.listening ? "text-gold" : "text-muted-foreground"}`}
+        >
+          <Mic className={`size-4 ${voice.listening ? "animate-pulse" : ""}`} />
         </Button>
       ) : null}
     </div>

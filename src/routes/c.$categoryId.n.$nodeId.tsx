@@ -3,7 +3,9 @@
  */
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { PageSkeleton } from "@/components/CatalogSkeleton";
+import { ogImageMeta } from "@/lib/ogImage";
+import { CatalogRouteError } from "@/components/catalog/RouteError";
+import { ProductPageSkeleton } from "@/components/CatalogSkeleton";
 import { nodeQueryOptions } from "@/data/catalog.queries";
 import { RememberVehicle } from "@/components/catalog/RememberVehicle";
 import { PageHeader } from "@/components/PageHeader";
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/c/$categoryId/n/$nodeId")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        ...ogImageMeta(loaderData?.node.image),
       ],
     };
   },
@@ -38,13 +41,9 @@ export const Route = createFileRoute("/c/$categoryId/n/$nodeId")({
       Không tìm thấy danh mục này.
     </div>
   ),
-  errorComponent: ({ error }) => (
-    <div role="alert" className="p-6 text-center text-sm text-destructive">
-      {error instanceof Error ? error.message : String(error)}
-    </div>
-  ),
+  errorComponent: CatalogRouteError,
   component: NodePage,
-  pendingComponent: PageSkeleton,
+  pendingComponent: ProductPageSkeleton,
 });
 
 function NodePage() {

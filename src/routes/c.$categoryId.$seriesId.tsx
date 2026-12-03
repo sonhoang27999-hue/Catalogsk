@@ -21,7 +21,9 @@ import { withCatalogSource } from "@/lib/catalogSource";
 import { LazyEmbed } from "@/components/LazyEmbed";
 import { ProductActions } from "@/components/catalog/WorkflowProvider";
 import { ProductMedia } from "@/components/catalog/ProductMedia";
-import { PageSkeleton } from "@/components/CatalogSkeleton";
+import { ogImageMeta } from "@/lib/ogImage";
+import { CatalogRouteError } from "@/components/catalog/RouteError";
+import { ProductPageSkeleton } from "@/components/CatalogSkeleton";
 import { ImmersiveSection } from "@/components/immersive/ImmersiveSection";
 
 export const Route = createFileRoute("/c/$categoryId/$seriesId")({
@@ -45,11 +47,13 @@ export const Route = createFileRoute("/c/$categoryId/$seriesId")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        ...ogImageMeta(loaderData?.series.image),
       ],
     };
   },
   component: SeriesPage,
-  pendingComponent: PageSkeleton,
+  pendingComponent: ProductPageSkeleton,
+  errorComponent: CatalogRouteError,
 });
 
 function SeriesPage() {

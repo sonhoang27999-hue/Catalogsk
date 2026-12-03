@@ -22,6 +22,7 @@ import { settingsQueryOptions } from "@/data/settings.api";
 import { WorkflowProvider } from "@/components/catalog/WorkflowProvider";
 import { PublicCatalogShell } from "@/components/catalog/PublicCatalogShell";
 import { HomeScreenInvite } from "@/components/HomeScreenInvite";
+import { SCHEME_BOOT_SCRIPT } from "@/lib/colorScheme";
 
 function NotFoundComponent() {
   return (
@@ -119,6 +120,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@skambientlight" },
     ],
     scripts: [
+      // Áp lựa chọn sáng/tối của khách trước khi vẽ để không bị nháy màu.
+      { children: SCHEME_BOOT_SCRIPT },
       // Google Analytics 4 (SK Light, dùng chung một ID cho mọi subdomain sklight.vn)
       { src: "https://www.googletagmanager.com/gtag/js?id=G-EJEG49VGVF", async: true },
       {
@@ -150,7 +153,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className="dark">
+    <html lang="vi" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -185,6 +188,12 @@ function RootComponent() {
     });
     return () => sub.subscription.unsubscribe();
   }, [queryClient, router]);
+
+  // Offline nhẹ: chỉ ở bản production, và không bao giờ làm hỏng trang nếu trình duyệt từ chối.
+  useEffect(() => {
+    if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sk-sw.js", { scope: "/" }).catch(() => {});
+  }, []);
 
   // Nếu người dùng KHÔNG chọn "ghi nhớ đăng nhập", phiên chỉ tồn tại trong lần mở trình duyệt này.
   useEffect(() => {

@@ -113,11 +113,14 @@ export function PublicCatalogShell({
 
   return (
     <div ref={ref} className="sk-catalog sk-public-stage">
-      <div className="sk-catalog-content mx-auto min-h-screen w-full max-w-[960px]">
+      <a href="#sk-main" className="sk-skip-link">
+        Bỏ qua, đến nội dung chính
+      </a>
+      <main id="sk-main" tabIndex={-1} className="sk-catalog-content mx-auto min-h-screen w-full max-w-[960px] outline-none">
         <div key={pathname} className="sk-page-enter">
           {children}
         </div>
-      </div>
+      </main>
       <ConsultationBar />
       <BackToTop pathname={pathname} />
     </div>

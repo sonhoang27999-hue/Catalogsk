@@ -36,7 +36,7 @@ export function ConsultationBar() {
     >
       {contact ? (
         <div className={`grid grid-cols-2 gap-3 px-3 pt-3 ${compact ? 'pb-3' : ''}`}>
-          <Button asChild className={`sk-contact sk-shimmer ${compact ? 'h-10' : 'h-12'} text-sm font-bold`}>
+          <Button asChild className={`sk-contact sk-shimmer ${compact ? 'h-11' : 'h-12'} text-sm font-bold`}>
             <a href={telHref(contact.phone)}>
               <Phone />
               Gọi tư vấn
@@ -45,7 +45,7 @@ export function ConsultationBar() {
           <Button
             asChild
             variant="secondary"
-            className={`sk-contact-zalo sk-shimmer ${compact ? 'h-10' : 'h-12'} text-sm font-bold`}
+            className={`sk-contact-zalo sk-shimmer ${compact ? 'h-11' : 'h-12'} text-sm font-bold`}
           >
             <a href={zaloHref(contact.zalo)} target="_blank" rel="noopener noreferrer">
               <MessageCircle />

@@ -14,7 +14,9 @@ import { AddSeriesDialog } from "@/components/admin/AddDialogs";
 import { useAdmin } from "@/hooks/useAdmin";
 import { NodeLevel } from "@/components/NodeLevel";
 import { SmartImage } from "@/components/SmartImage";
-import { PageSkeleton } from "@/components/CatalogSkeleton";
+import { ogImageMeta } from "@/lib/ogImage";
+import { CatalogRouteError } from "@/components/catalog/RouteError";
+import { GridPageSkeleton } from "@/components/CatalogSkeleton";
 
 export const Route = createFileRoute("/c/$categoryId")({
   // Chỉ nạp dữ liệu con của đúng hãng xe đang xem.
@@ -37,11 +39,13 @@ export const Route = createFileRoute("/c/$categoryId")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        ...ogImageMeta(loaderData?.category.image),
       ],
     };
   },
   component: CategoryPage,
-  pendingComponent: PageSkeleton,
+  pendingComponent: GridPageSkeleton,
+  errorComponent: CatalogRouteError,
 });
 
 function CategoryPage() {
