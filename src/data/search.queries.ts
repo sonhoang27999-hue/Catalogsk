@@ -11,7 +11,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "./catalog";
-import { modelTitle, normalize, type SearchResult } from "./catalog.repository";
+import { isDefaultModel, modelTitle, normalize, type SearchResult } from "./catalog.repository";
 
 /** Giữ chuỗi select ở dạng `string` để TypeScript không phải phân tích kiểu (tăng tốc typecheck). */
 const sel = (s: string): string => s;
@@ -38,7 +38,13 @@ type ModelRow = {
   years: string;
   image_key: string | null;
   image_url: string | null;
-  series: { slug: string; name: string; categories: { slug: string } | null } | null;
+  series: {
+    slug: string;
+    name: string;
+    image_key: string | null;
+    image_url: string | null;
+    categories: { slug: string; name: string } | null;
+  } | null;
 };
 type ProdRow = {
   id: string;
@@ -90,7 +96,7 @@ export async function searchCatalogServer(query: string): Promise<SearchResult[]
       .from("models")
       .select(
         sel(
-          "id, slug, name, years, image_key, image_url, series!inner(slug, name, categories!inner(slug))",
+          "id, slug, name, years, image_key, image_url, series!inner(slug, name, image_key, image_url, categories!inner(slug, name))",
         ),
       )
       .or(`name.ilike.${p},years.ilike.${p}`)
@@ -143,8 +149,23 @@ export async function searchCatalogServer(query: string): Promise<SearchResult[]
   }
 
   for (const m of modelsRes.data ?? []) {
-    const catSlug = m.series?.categories?.slug;
-    if (!catSlug || !m.series) continue;
+    const cat = m.series?.categories;
+    const catSlug = cat?.slug;
+    if (!catSlug || !cat || !m.series) continue;
+    if (isDefaultModel(m.years)) {
+      // Năm sản xuất mặc định (tên cũ của đời xe): hiện đời xe với tên hiện tại, không lặp.
+      const id = `s-${catSlug}-${m.series.slug}`;
+      if (out.some((r) => r.id === id)) continue;
+      out.push({
+        id,
+        title: m.series.name,
+        subtitle: `Đời xe · ${cat.name}`,
+        image: resolveImage(m.series.image_url, m.series.image_key),
+        level: "series",
+        params: { categoryId: catSlug, seriesId: m.series.slug },
+      });
+      continue;
+    }
     out.push({
       id: `m-${m.id}`,
       title: modelTitle(m.name, m.years),

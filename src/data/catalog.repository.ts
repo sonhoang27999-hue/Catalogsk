@@ -45,6 +45,13 @@ export const modelTitle = (name: string, years: string | null | undefined): stri
   return `${name} · ${y}`;
 };
 
+/**
+ * "Năm sản xuất" mặc định: tạo kèm đời xe, chưa ghi năm (lưu "—"). Trong kết quả tìm,
+ * loại này hiện thành đời xe (tên mới) thay vì tên năm sản xuất cũ.
+ */
+export const isDefaultModel = (years: string | null | undefined): boolean =>
+  !/\d/.test(years ?? "");
+
 /** Tách năm bắt đầu / kết thúc từ chuỗi kiểu "2014-2021" hoặc "2018-Nay". */
 export const parseYears = (years: string): { from: number; to: number } | null => {
   const nums = years.match(/\d{4}/g)?.map(Number) ?? [];

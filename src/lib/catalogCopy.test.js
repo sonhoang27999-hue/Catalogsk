@@ -9,7 +9,7 @@ import {
   seriesDescription,
   seriesTitle,
 } from "./catalogCopy";
-import { modelTitle } from "../data/catalog.repository";
+import { isDefaultModel, modelTitle } from "../data/catalog.repository";
 
 describe("danh mục hãng xe và danh mục chung", () => {
   test("Dùng chung mọi xe và Khác không phải hãng", () => {
@@ -67,5 +67,9 @@ describe("tên năm sản xuất trong kết quả tìm", () => {
     expect(modelTitle("Camry 19-24", "")).toBe("Camry 19-24");
     expect(modelTitle("Camry", "2019-2024")).toBe("Camry · 2019-2024");
     expect(modelTitle("Camry 2019-2024", "2019-2024")).toBe("Camry 2019-2024");
+    expect(isDefaultModel("—")).toBe(true);
+    expect(isDefaultModel("")).toBe(true);
+    expect(isDefaultModel(null)).toBe(true);
+    expect(isDefaultModel("2019-2024")).toBe(false);
   });
 });
