@@ -87,8 +87,8 @@ export function DealerApplications({ embedded = false }: { embedded?: boolean } 
         </p>
       ) : null}
       <p className="mt-1 text-xs text-muted-foreground">
-        Tài khoản đã được tạo sẵn khi đăng ký (mật khẩu = tên đăng nhập). Bấm Duyệt để cho phép xem
-        giá nhập.
+        Tài khoản được tạo khi đăng ký, mật khẩu do người đăng ký tự đặt (đăng ký trước 10/12/2026
+        thì mật khẩu = tên đăng nhập). Bấm Duyệt để cho phép xem giá nhập.
       </p>
 
       <ul className="mt-3 space-y-2">
