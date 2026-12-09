@@ -18,6 +18,12 @@ import { ProductPrice } from "@/components/ProductPrice";
 import { ProductListNote } from "@/components/ProductListNote";
 import { isVerticalUrl, toEmbedUrl } from "@/lib/video";
 import { withCatalogSource } from "@/lib/catalogSource";
+import {
+  DETAIL_LINK_LABEL,
+  PRICE_NOTE,
+  seriesDescription,
+  seriesTitle,
+} from "@/lib/catalogCopy";
 import { LazyEmbed } from "@/components/LazyEmbed";
 import { ProductActions } from "@/components/catalog/WorkflowProvider";
 import { ProductMedia } from "@/components/catalog/ProductMedia";
@@ -34,9 +40,11 @@ export const Route = createFileRoute("/c/$categoryId/$seriesId")({
     return found;
   },
   head: ({ loaderData }) => {
-    const name = loaderData?.series.name ?? "Đời xe";
-    const title = `Phụ kiện ${name} | SK`;
-    const description = `Danh sách phụ kiện, báo giá và video lắp đặt thực tế cho ${name}.`;
+    const name = loaderData?.series.name ?? "Dòng xe";
+    const catSlug = loaderData?.category.id ?? "";
+    const brand = loaderData?.category.name ?? "";
+    const title = seriesTitle(catSlug, brand, name);
+    const description = seriesDescription(catSlug, brand, name);
     return {
       meta: [
         { property: "og:type", content: "website" },
@@ -79,7 +87,7 @@ function SeriesPage() {
       <PageHeader title={series.name} />
       {products.length > 0 ? (
         <p className="px-3 text-center text-xs text-muted-foreground">
-          Giá niêm yết đã gồm VAT
+          {PRICE_NOTE}
         </p>
       ) : null}
 
@@ -112,7 +120,7 @@ function SeriesPage() {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-1.5 sk-shimmer lux-cta px-3 py-3 text-center text-sm font-semibold"
                 >
-                  Xem sản phẩm lên xe thực tế
+                  {DETAIL_LINK_LABEL}
                   <ExternalLink className="size-3.5 shrink-0" />
                 </a>
               ) : null}

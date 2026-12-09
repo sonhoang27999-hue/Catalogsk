@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { checkProduct, confirmWarnings } from "@/lib/productChecks";
-import { saveDealerPrice, saveRow, toSlug } from "@/data/admin.api";
+import { saveDealerPrice, saveRow } from "@/data/admin.api";
 import { useRefreshCatalog } from "@/hooks/useRefreshCatalog";
 import { ImageUrlPreview } from "./ImageUrlPreview";
 import { VideoUrlPreview } from "./VideoUrlPreview";
@@ -116,8 +116,9 @@ export function EditButton({
         return;
       }
 
+      // Không đổi `slug` khi sửa: đường dẫn /c/... đã được sklight.vn, link chia sẻ và Google dùng.
+      // Đường dẫn chỉ tạo một lần khi thêm mới (AddDialogs).
       const base: Record<string, unknown> = { name: name.slice(0, 120), image_url: image };
-      if (kind !== "node") base["slug"] = toSlug(name).slice(0, 80);
       if (kind === "category") {
         base["icon"] = (form.icon ?? "car").trim().slice(0, 40) || "car";
         base["layout"] = form.layout ?? "classic";

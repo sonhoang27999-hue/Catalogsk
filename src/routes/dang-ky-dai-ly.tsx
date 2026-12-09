@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { submitDealerApplication } from "@/lib/dealer.functions";
 import { normalizeUsername } from "@/lib/username";
+import { dealerPasswordProblem } from "@/lib/catalogCopy";
 
 export const Route = createFileRoute("/dang-ky-dai-ly")({
   ssr: false,
@@ -62,8 +63,9 @@ function DealerSignupPage() {
       toast.error(parsed.error.issues[0]?.message ?? "Thông tin chưa hợp lệ.");
       return;
     }
-    if (password && password.length < 6) {
-      toast.error("Mật khẩu tối thiểu 6 ký tự.");
+    const passwordProblem = dealerPasswordProblem(normalizeUsername(parsed.data.username), password);
+    if (passwordProblem) {
+      toast.error(passwordProblem);
       return;
     }
     setLoading(true);
@@ -71,7 +73,7 @@ function DealerSignupPage() {
       await register({
         data: {
           username: normalizeUsername(parsed.data.username),
-          password: password || "",
+          password,
           fullName: parsed.data.fullName,
           phone: parsed.data.phone,
         },
@@ -93,11 +95,8 @@ function DealerSignupPage() {
           <h2 className="text-xl font-bold">Đã gửi đăng ký</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Tài khoản của bạn đã được tạo. Đăng nhập với tên đăng nhập{" "}
-            <span className="text-foreground">{normalizeUsername(username)}</span> và mật khẩu{" "}
-            <span className="text-foreground">
-              {password ? "bạn vừa đặt" : "mặc định là tên đăng nhập"}
-            </span>
-            . Giá nhập sẽ hiển thị sau khi hồ sơ được duyệt; chúng tôi sẽ liên hệ qua số điện thoại{" "}
+            <span className="text-foreground">{normalizeUsername(username)}</span> và mật khẩu
+            bạn vừa đặt. Giá nhập sẽ hiển thị sau khi hồ sơ được duyệt; chúng tôi sẽ liên hệ qua số điện thoại{" "}
             <span className="text-foreground">{phone}</span>.
           </p>
 
@@ -114,8 +113,7 @@ function DealerSignupPage() {
       <PageHeader title="Đăng ký đại lý" />
       <div className="px-5 py-8">
         <p className="mt-1 text-sm text-muted-foreground">
-          Điền thông tin để được cấp tài khoản xem giá nhập. Để trống mật khẩu thì mật khẩu mặc định
-          chính là tên đăng nhập.
+          Điền thông tin để được cấp tài khoản xem giá nhập.
         </p>
 
         <form onSubmit={submit} className="mt-6 space-y-3">
@@ -133,15 +131,18 @@ function DealerSignupPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="reg-pass">Mật khẩu (không bắt buộc)</Label>
+            <Label htmlFor="reg-pass">Mật khẩu</Label>
             <Input
               id="reg-pass"
               type="password"
+              autoComplete="new-password"
               maxLength={72}
               value={password}
-              placeholder="Để trống = dùng tên đăng nhập"
               onChange={(e) => setPassword(e.target.value)}
             />
+            <p className="text-xs text-muted-foreground">
+              Tối thiểu 8 ký tự, khác tên đăng nhập.
+            </p>
           </div>
 
           <div className="space-y-1.5">

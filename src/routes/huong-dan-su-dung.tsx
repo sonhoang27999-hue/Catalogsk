@@ -13,7 +13,8 @@ import {
 
 const SOURCE =
   "https://sklight.vn/huong-dan-su-dung-led-vien-noi-that-s2pro-led-noi-that-theo-xe-sk-ambient-light";
-const APK = "https://drive.google.com/file/d/1y5N5KfUkba5K_pJpjMR5VSEOl2JHhsWD/view?usp=drive_link";
+const ACTIVATE = "https://sklight.vn/kich-hoat-bao-hanh/";
+const APK ="https://drive.google.com/file/d/1y5N5KfUkba5K_pJpjMR5VSEOl2JHhsWD/view?usp=drive_link";
 const IOS = "https://apps.apple.com/vn/search?term=SK%20Ambient%20Light";
 
 /** Link mặc định nếu admin chưa đặt đường dẫn riêng. */
@@ -80,11 +81,12 @@ function GuidePage() {
           Sau khi lắp bộ LED nội thất SK Ambient Light, thực hiện đúng 4 bước dưới đây.
         </p>
         <Step n={1} title="Kích hoạt sản phẩm">
-          <p>Truy cập sklight.vn (hoặc quét mã QR trên bao bì), chọn "Kích hoạt sản phẩm".</p>
+          <p>Mở trang Kích hoạt bảo hành trên sklight.vn (hoặc quét mã QR trên bao bì).</p>
           <p>Điền đầy đủ thông tin, nhấn "Nhận mã kích hoạt", sao chép và lưu lại mã.</p>
           <p className="text-foreground">
             ⚠️ Mỗi mã chỉ dùng cho 01 bộ sản phẩm, không chia sẻ cho người khác.
           </p>
+          <p className="text-foreground">Bảo hành 24 tháng, tính từ ngày kích hoạt.</p>
           <img
             src="https://sklight.vn/wp-content/uploads/hd-ma-kich-hoat.webp"
             alt="Hướng dẫn lấy mã kích hoạt"
@@ -92,7 +94,9 @@ function GuidePage() {
             decoding="async"
             className="h-auto w-full rounded-lg"
           />
-          <LinkBtn href={withCatalogSource("https://sklight.vn")}>Mở sklight.vn</LinkBtn>
+          <LinkBtn href={withCatalogSource(ACTIVATE)}>
+            Mở trang Kích hoạt bảo hành
+          </LinkBtn>
         </Step>
         <Step n={2} title="Tải ứng dụng SK Ambient Light">
           <p>iPhone: mở App Store, tìm "SK Ambient Light" và cài đặt.</p>
@@ -103,6 +107,15 @@ function GuidePage() {
         <Step n={3} title="Kết nối & nhập mã kích hoạt">
           <p>Bật Bluetooth trên điện thoại, mở ứng dụng và kết nối với bộ LED trên xe.</p>
           <p>Nhập mã kích hoạt ở Bước 1 để mở khóa đầy đủ tính năng.</p>
+          <p className="pt-1 font-semibold text-foreground">Không kết nối được?</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>Kiểm tra Bluetooth đã bật và đã cho ứng dụng quyền dùng Bluetooth.</li>
+            <li>Bật xe (hoặc bật nguồn) để bộ LED có điện, đứng gần xe khi kết nối.</li>
+            <li>
+              Màn hình Android trên xe có thể không quét thấy bộ điều khiển. Khi đó, dùng ứng dụng
+              trên điện thoại.
+            </li>
+          </ul>
         </Step>
         <Step n={4} title="Sử dụng các tính năng LED">
           <p>Tùy dòng xe và phiên bản, bạn có thể:</p>

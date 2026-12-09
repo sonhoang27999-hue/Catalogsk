@@ -33,7 +33,7 @@ export function SearchBar({
         aria-expanded={controls ? expanded : undefined}
         aria-controls={controls && expanded ? controls : undefined}
         aria-activedescendant={activeDescendant}
-        className="h-11 w-full rounded-md border border-border bg-card pr-9 pl-9 text-sm outline-none placeholder:text-muted-foreground lux-search"
+        className="h-11 w-full appearance-none rounded-md border border-border bg-card pr-9 pl-9 text-sm outline-none placeholder:text-muted-foreground lux-search [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <Button variant="ghost" size="icon"

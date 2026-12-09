@@ -35,6 +35,16 @@ export type SearchResult = {
   };
 };
 
+/**
+ * Tên "năm sản xuất" trong kết quả tìm: thêm năm khi có năm thật và tên chưa chứa năm đó.
+ * Năm để trống được lưu là "—", không hiện ra.
+ */
+export const modelTitle = (name: string, years: string | null | undefined): string => {
+  const y = (years ?? "").trim();
+  if (!y || !/\d/.test(y) || normalize(name).includes(normalize(y))) return name;
+  return `${name} · ${y}`;
+};
+
 /** Tách năm bắt đầu / kết thúc từ chuỗi kiểu "2014-2021" hoặc "2018-Nay". */
 export const parseYears = (years: string): { from: number; to: number } | null => {
   const nums = years.match(/\d{4}/g)?.map(Number) ?? [];

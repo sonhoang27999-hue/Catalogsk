@@ -11,7 +11,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { resolveImage } from "./catalog";
-import { normalize, type SearchResult } from "./catalog.repository";
+import { modelTitle, normalize, type SearchResult } from "./catalog.repository";
 
 /** Giữ chuỗi select ở dạng `string` để TypeScript không phải phân tích kiểu (tăng tốc typecheck). */
 const sel = (s: string): string => s;
@@ -147,7 +147,7 @@ export async function searchCatalogServer(query: string): Promise<SearchResult[]
     if (!catSlug || !m.series) continue;
     out.push({
       id: `m-${m.id}`,
-      title: m.years ? `${m.name} · ${m.years}` : m.name,
+      title: modelTitle(m.name, m.years),
       subtitle: `Năm sản xuất · ${m.series.name}`,
       image: resolveImage(m.image_url, m.image_key),
       level: "model",

@@ -22,6 +22,7 @@ import { imageUrl } from "@/lib/imageUrl";
 import { PersonalShortcuts } from "@/components/catalog/PersonalShortcuts";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 import { VehiclePicker } from "@/components/catalog/VehiclePicker";
+import { SITE_DESCRIPTION } from "@/lib/catalogCopy";
 
 export const Route = createFileRoute("/")({
   // Trang chủ chỉ cần danh sách hãng xe (không nạp sản phẩm/video/giá nhập).
@@ -46,16 +47,9 @@ export const Route = createFileRoute("/")({
           ]
         : []),
       { title: "Báo giá phụ kiện ô tô | SK Ambient Light" },
-      {
-        name: "description",
-        content:
-          "Xem báo giá đèn nội thất, đèn trần sao, loa treble và phụ kiện theo đúng hãng xe, đời xe. Nhắn Zalo để được tư vấn.",
-      },
+      { name: "description", content: SITE_DESCRIPTION },
       { property: "og:title", content: "Báo giá phụ kiện ô tô | SK Ambient Light" },
-      {
-        property: "og:description",
-        content: "Xem báo giá đèn nội thất, đèn trần sao, loa treble và phụ kiện theo đúng hãng xe, đời xe. Nhắn Zalo để được tư vấn.",
-      },
+      { property: "og:description", content: SITE_DESCRIPTION },
     ],
     // Preload ảnh banner (phần tử LCP) để trình duyệt tải NGAY từ HTML,
     // không phải chờ JS — lần mở đầu banner hiện sớm và rõ nét.

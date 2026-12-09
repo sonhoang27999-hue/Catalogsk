@@ -84,6 +84,10 @@ export function HomeSearch({ value, onChange, categories, results, loading, tooS
           <h2 className="break-words text-base font-semibold">{failed ? "Chưa tải được kết quả" : `Chưa thấy “${value.trim()}”`}</h2>
           <p className="mt-2 mb-4 text-sm text-muted-foreground">Thử gõ ngắn hơn, chỉ tên hãng hoặc dòng xe</p>
           {brandChips(0, false)}
+          {failed ? null : <div className="mt-4 rounded-md border border-border bg-card p-3">
+            <p className="text-sm">Chưa có bộ ốp riêng cho xe này? Bộ dùng chung S2Pro/S3Pro lắp được mọi xe.</p>
+            <Button asChild variant="secondary" size="sm" className="mt-2 text-gold"><Link to="/c/$categoryId" params={{ categoryId: "dung-chung-moi-xe" }} onClick={() => { remember(); close(); }}>Xem bộ dùng chung</Link></Button>
+          </div>}
           {contact ? <Button asChild variant="secondary" className="mt-4 text-gold"><a href={zaloHref(contact.zalo)} target="_blank" rel="noopener noreferrer"><MessageCircle />Hỏi tư vấn qua Zalo</a></Button> : null}
         </div> : null}
       </>}

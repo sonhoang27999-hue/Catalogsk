@@ -4,6 +4,7 @@ import { asProduct } from '@/data/workflow.api';
 import { shareOptions } from '@/data/share.query';
 import { SafeProductCard } from '@/components/catalog/SafeProductCard';
 import { PageHeader } from '@/components/PageHeader';
+import { PRICE_NOTE } from '@/lib/catalogCopy';
 
 export const Route = createFileRoute('/chia-se/$shareId')({
   loader: ({params,context}) => context.queryClient.ensureQueryData(shareOptions(params.shareId)),
@@ -11,4 +12,4 @@ export const Route = createFileRoute('/chia-se/$shareId')({
   component: SharePage,
   notFoundComponent: () => <div className="p-6 text-center"><p>Danh sách không tồn tại hoặc đã được thu hồi.</p><Link to="/" className="mt-4 block text-gold">Về danh mục</Link></div>,
 });
-function SharePage() {const {shareId} = Route.useParams();const {data} = useSuspenseQuery(shareOptions(shareId));return <div><PageHeader title={data.title} />{data.products.length ? <p className="px-3 text-center text-xs text-muted-foreground">Giá niêm yết đã gồm VAT</p> : null}<div className="sk-product-list space-y-6 p-3">{data.products.map(p => <SafeProductCard key={p.id} product={asProduct(p)} />)}{!data.products.length ? <p className="py-8 text-center text-muted-foreground">Các sản phẩm trong danh sách không còn được bán.</p> : null}</div></div>;}
+function SharePage() {const {shareId} = Route.useParams();const {data} = useSuspenseQuery(shareOptions(shareId));return <div><PageHeader title={data.title} />{data.products.length ? <p className="px-3 text-center text-xs text-muted-foreground">{PRICE_NOTE}</p> : null}<div className="sk-product-list space-y-6 p-3">{data.products.map(p => <SafeProductCard key={p.id} product={asProduct(p)} />)}{!data.products.length ? <p className="py-8 text-center text-muted-foreground">Các sản phẩm trong danh sách không còn được bán.</p> : null}</div></div>;}

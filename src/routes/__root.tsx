@@ -22,22 +22,31 @@ import { settingsQueryOptions } from "@/data/settings.api";
 import { WorkflowProvider } from "@/components/catalog/WorkflowProvider";
 import { PublicCatalogShell } from "@/components/catalog/PublicCatalogShell";
 import { HomeScreenInvite } from "@/components/HomeScreenInvite";
+import { SITE_DESCRIPTION } from "@/lib/catalogCopy";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h2 className="mt-4 text-xl font-semibold text-foreground">Không tìm thấy trang</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          Trang này không có hoặc đã đổi địa chỉ. Chọn lại hãng xe ở trang chủ, hoặc xem bộ đèn
+          dùng chung lắp được mọi xe.
         </p>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Chọn xe
+          </Link>
+          <Link
+            to="/c/$categoryId"
+            params={{ categoryId: "dung-chung-moi-xe" }}
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Bộ dùng chung mọi xe
           </Link>
         </div>
       </div>
@@ -56,10 +65,10 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          Trang chưa tải được
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Có lỗi khi tải trang, thường do mạng chập chờn. Bấm Thử lại, hoặc về trang chủ.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -69,13 +78,13 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Thử lại
           </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            Về trang chủ
           </a>
         </div>
       </div>
@@ -104,16 +113,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "SK" },
       { title: "Báo giá phụ kiện ô tô | SK Ambient Light" },
-      {
-        name: "description",
-        content: "Xem báo giá đèn nội thất, đèn trần sao, loa treble và phụ kiện theo đúng hãng xe, đời xe. Nhắn Zalo để được tư vấn.",
-      },
+      { name: "description", content: SITE_DESCRIPTION },
       { name: "author", content: "SK" },
       { property: "og:title", content: "Báo giá phụ kiện ô tô | SK Ambient Light" },
-      {
-        property: "og:description",
-        content: "Xem báo giá đèn nội thất, đèn trần sao, loa treble và phụ kiện theo đúng hãng xe, đời xe. Nhắn Zalo để được tư vấn.",
-      },
+      { property: "og:description", content: SITE_DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@skambientlight" },

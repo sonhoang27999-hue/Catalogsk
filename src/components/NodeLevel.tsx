@@ -27,6 +27,7 @@ import { ExpandableText } from "@/components/catalog/ExpandableText";
 import { ProductJumpNav } from "@/components/catalog/ProductJumpNav";
 import { canShowProductJump } from "@/lib/productJump";
 import { withCatalogSource } from "@/lib/catalogSource";
+import { DETAIL_LINK_LABEL, PRICE_NOTE } from "@/lib/catalogCopy";
 import { ProductFilter } from "@/components/catalog/ProductFilter";
 import { Button } from "@/components/ui/button";
 import { activeProductFilterCount, applyProductFilters, buildProductFacets, canShowProductFilter, emptyProductFilters, type ProductFilters } from "@/lib/productFilter";
@@ -91,7 +92,7 @@ function NodeLevelContent({
       {showJump ? <ProductJumpNav products={visibleProducts} listRef={listRef} /> : null}
       {products.length > 0 ? (
         <p className="px-3 text-center text-xs text-muted-foreground">
-          Giá niêm yết đã gồm VAT
+          {PRICE_NOTE}
         </p>
       ) : null}
       {isAdmin ? (
@@ -164,7 +165,7 @@ function NodeLevelContent({
                   rel="noopener noreferrer"
                   className="sk-shimmer block lux-cta px-3 py-3 text-center text-sm font-semibold"
                 >
-                  Xem sản phẩm hoàn thiện lên xe
+                  {DETAIL_LINK_LABEL}
                 </a>
               ) : null}
               {toEmbedUrl(p.videoUrl) ? (

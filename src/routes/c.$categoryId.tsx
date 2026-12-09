@@ -15,6 +15,12 @@ import { useAdmin } from "@/hooks/useAdmin";
 import { NodeLevel } from "@/components/NodeLevel";
 import { SmartImage } from "@/components/SmartImage";
 import { PageSkeleton } from "@/components/CatalogSkeleton";
+import {
+  categoryDescription,
+  categoryHeading,
+  categorySearchPlaceholder,
+  categoryTitle,
+} from "@/lib/catalogCopy";
 
 export const Route = createFileRoute("/c/$categoryId")({
   // Chỉ nạp dữ liệu con của đúng hãng xe đang xem.
@@ -27,8 +33,9 @@ export const Route = createFileRoute("/c/$categoryId")({
   },
   head: ({ loaderData }) => {
     const name = loaderData?.category.name ?? "Danh mục";
-    const title = `Đời xe ${name} | SK`;
-    const description = `Danh sách đời xe ${name} và phụ kiện tương thích theo từng form xe.`;
+    const slug = loaderData?.category.id ?? "";
+    const title = categoryTitle(slug, name);
+    const description = categoryDescription(slug, name);
     return {
       meta: [
         { property: "og:type", content: "website" },
@@ -85,12 +92,12 @@ function CategoryPage() {
   return (
     <div>
       <RememberVehicle path={`/c/${category.id}`} name={category.name} />
-      <PageHeader title={`Đời xe ${category.name}`} />
+      <PageHeader title={categoryHeading(category.id, category.name)} />
       <div className="sk-sticky-sub sk-glass sticky top-14 z-20 px-3 py-3">
         <SearchBar
           value={query}
           onChange={setQuery}
-          placeholder={`Tìm đời xe ${category.name}...`}
+          placeholder={categorySearchPlaceholder(category.id, category.name)}
         />
       </div>
       <div className="grid grid-cols-2 gap-4 p-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -133,7 +140,7 @@ function CategoryPage() {
         {isAdmin ? <AddTile label="Thêm Đời Xe" onClick={() => setAddOpen(true)} /> : null}
         {series.length === 0 && !isAdmin ? (
           <p className="col-span-3 py-8 text-center text-sm text-muted-foreground">
-            Không có đời xe phù hợp.
+            Không có dòng xe phù hợp.
           </p>
         ) : null}
       </div>
