@@ -627,6 +627,12 @@
   .sk-product-list > section {
     grid-column: 1 / -1;
   }
+  /* A lone product would sit in the left column; centre it at single-column width. */
+  .sk-product-list:not(:has(> .sk-reveal ~ .sk-reveal)) > .sk-reveal {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 24px) / 2);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sk-catalog *,
