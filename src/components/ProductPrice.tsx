@@ -2,7 +2,7 @@
  * Khối hiển thị giá sản phẩm: giá niêm yết, giá khuyến mãi và giá nhập.
  * Giá nhập chỉ hiển thị với tài khoản được cấp quyền xem giá.
  */
-import { formatPrice } from "@/data/catalog.repository";
+import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice } from "@/data/catalog.repository";
 import { useAdmin } from "@/hooks/useAdmin";
 
 type Props = {
@@ -22,7 +22,8 @@ export function ProductPrice({
   canViewDealerPrice,
 }: Props) {
   const { priceMode: mode } = useAdmin();
-  const onSale = salePrice != null && salePrice > 0 && salePrice < price;
+  const listed = hasListedPrice(price);
+  const onSale = listed && salePrice != null && salePrice > 0 && salePrice < price;
 
   return (
     <div className="sk-price-panel">
@@ -30,7 +31,7 @@ export function ProductPrice({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              {onSale ? "Giá khuyến mãi" : "Giá niêm yết"}
+              {onSale ? "Giá khuyến mãi" : listed ? "Giá niêm yết" : "Giá bán"}
             </p>
             {onSale ? (
               <span className="sk-discount rounded-md px-2 py-0.5 text-xs font-extrabold text-primary-foreground">
@@ -43,7 +44,7 @@ export function ProductPrice({
               onSale ? "sk-gradient-text" : "text-foreground"
             }`}
           >
-            {formatPrice(onSale ? salePrice : price)}
+            {listed ? formatPrice(onSale ? salePrice : price) : CONTACT_PRICE_LABEL}
           </p>
           {onSale ? (
             <p className="mt-0.5 text-sm font-medium text-muted-foreground line-through tabular-nums">

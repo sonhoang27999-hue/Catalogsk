@@ -8,6 +8,13 @@ import type { Category } from "./catalog";
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value);
 
+/** Chữ hiện thay giá khi sản phẩm chưa niêm yết giá (giá = 0). */
+export const CONTACT_PRICE_LABEL = "Liên hệ";
+
+/** Giá niêm yết > 0 mới là giá thật; 0 / trống nghĩa là "Liên hệ". */
+export const hasListedPrice = (value: number | null | undefined): value is number =>
+  value != null && Number.isFinite(value) && value > 0;
+
 /* -------------------------------------------------------------------------- */
 /* Tìm kiếm & lọc                                                             */
 /* -------------------------------------------------------------------------- */
