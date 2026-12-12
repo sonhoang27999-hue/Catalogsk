@@ -1,7 +1,7 @@
 /**
  * TRANG DEMO CÔ LẬP — SKLIGHT Immersive Viewer V1–V3.
  * Chỉ dùng fixtures + file tĩnh trong /public/demo/immersive, KHÔNG đọc/ghi database.
- * Chỉ bật trên localhost và hostname Preview của Lovable (isPreviewHost); tắt trên domain production
+ * Chỉ bật trên localhost (isPreviewHost); tắt trên domain production
  * hoặc khi VITE_IMMERSIVE_DEMO="off". Build Vercel/off còn xóa thư mục demo khỏi bản build (vite.config.ts).
  * Xóa demo: xóa file này và thư mục public/demo/immersive.
  */
@@ -18,17 +18,11 @@ const ModelViewer = lazy(() => import("@/components/immersive/ModelViewer"));
 const BASE = "/demo/immersive/";
 const DEMO_OFF = import.meta.env["VITE_IMMERSIVE_DEMO"] === "off";
 
-/** Chỉ bật trên máy dev và hostname Preview của Lovable; domain production luôn tắt. */
+/** Chỉ bật trên máy dev; domain production luôn tắt. */
 export function isPreviewHost(host: string): boolean {
   const h = host.toLowerCase();
   if (h === "localhost" || h === "127.0.0.1") return true;
-  if (/\.(lovableproject|lovableproject-dev)\.com$/.test(h)) return true;
-  if (/^project--[0-9a-f-]{36}-dev\.lovable\.app$/.test(h)) return true;
-  const m = h.match(/^([^.]+)\.(?:([a-z0-9-]+)\.)?(lovable\.app|gpt-eng\.com|gptengineer\.run)$/);
-  if (!m) return false;
-  const first = m[1]!;
-  if (/^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(first)) return true;
-  return !!m[2] && /^live--[0-9a-f-]{36}(?:-thr_[a-z0-9]+)?$/.test(first);
+  return false;
 }
 
 const SCENES: PanoScene[] = [
