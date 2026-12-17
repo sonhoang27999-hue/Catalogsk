@@ -38,6 +38,7 @@ import {
   checkPanorama,
   checkPhotoFile,
   checkVideoFile,
+  photoZoomWidth,
   sceneHasMedia,
   sceneActions,
   LED_EFFECT_LABEL,
@@ -380,6 +381,14 @@ function SceneEditor({
           if (role === "after") next.after = path;
           else {
             next.display = path;
+            if (scene.kind === "photo") {
+              // Bản nét riêng cho thao tác phóng to; ảnh nhỏ thì dùng luôn bản hiển thị.
+              const zoom = photoZoomWidth(size.width);
+              if (zoom) next.original = await uploadDraft(scene.id, "zoom", await resizeImage(file, size, zoom, "image/webp", 0.9), "webp");
+              else delete next.original;
+              if (size.width < 2400) toast.warning("Ảnh hơi nhỏ, khách phóng to có thể mờ. Nên dùng ảnh gốc từ camera (ngang từ 4000px).");
+              meta = { width: size.width, height: size.height, displayWidth: Math.min(size.width, LIMITS.photoDisplayWidth) };
+            }
             if (!next.poster)
               next.poster = await uploadDraft(scene.id, "poster", await resizeImage(file, size, POSTER_WIDTH, "image/webp", 0.72), "webp");
           }
@@ -454,7 +463,7 @@ function SceneEditor({
           </>
         ) : null}
         {scene.kind === "photo" ? (
-          <FilePick label={uploading ? "Đang tải…" : "Tải ảnh thực tế (≤ 20MB)"} accept="image/jpeg,image/webp,image/png" disabled={!!uploading} onFile={(f) => upload("display", f)} />
+          <FilePick label={uploading ? "Đang tải…" : "Tải ảnh thực tế (ảnh gốc từ camera, ≤ 20MB) — khách phóng to được"} accept="image/jpeg,image/webp,image/png" disabled={!!uploading} onFile={(f) => upload("display", f)} />
         ) : null}
         {scene.kind === "compare" ? (
           <>

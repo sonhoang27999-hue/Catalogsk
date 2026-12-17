@@ -22,6 +22,7 @@ import { hasWebGL } from "@/lib/webgl";
 import { LazyEmbed } from "@/components/LazyEmbed";
 import { isVerticalUrl, toEmbedUrl } from "@/lib/video";
 import { CompareSlider } from "./CompareSlider";
+import { PhotoZoom } from "./PhotoZoom";
 
 const PanoramaViewer = lazy(() => import("./PanoramaViewer"));
 const ModelViewer = lazy(() => import("./ModelViewer"));
@@ -151,12 +152,10 @@ function ImmersiveStage({
           {media.map((s) => (
             <figure key={s.id} className="sk-edge overflow-hidden rounded-lg bg-card">
               {s.kind === "photo" ? (
-                <img
+                <PhotoZoom
                   src={url(s.publishedMedia.display ?? s.publishedMedia.original)}
+                  zoomSrc={url(s.publishedMedia.original)}
                   alt={s.title || "Ảnh lắp đặt thực tế"}
-                  loading="lazy"
-                  decoding="async"
-                  className="block h-auto w-full"
                 />
               ) : s.publishedMedia.original ? (
                 <video

@@ -9,6 +9,7 @@ import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { lazy, Suspense, useState } from "react";
 import { ViewerFrame } from "@/components/immersive/ImmersiveSection";
 import { CompareSlider } from "@/components/immersive/CompareSlider";
+import { PhotoZoom } from "@/components/immersive/PhotoZoom";
 import type { PanoScene } from "@/components/immersive/PanoramaViewer";
 import type { LedPreset, ModelHotspot } from "@/lib/immersive";
 
@@ -127,6 +128,11 @@ function DemoPage() {
             </Suspense>
           )}
         </ViewerFrame>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">4. Ảnh thực tế + phóng to</h2>
+        <PhotoZoom src={BASE + "demo-suv-cabin-360-preview.jpg"} zoomSrc={BASE + "demo-suv-cabin-360.jpg"} alt="DEMO – ảnh thực tế" />
       </section>
 
       <section className="space-y-2">

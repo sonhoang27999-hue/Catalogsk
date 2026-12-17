@@ -115,3 +115,16 @@ describe("planSceneRetention", () => {
     expect(recent).toEqual(["e", "d"]);
   });
 });
+
+describe("photoZoomWidth", () => {
+  it("skips the zoom copy when the photo is not larger than the display copy", async () => {
+    const { photoZoomWidth } = await import("./immersive");
+    expect(photoZoomWidth(1600)).toBe(null);
+    expect(photoZoomWidth(1200)).toBe(null);
+  });
+  it("keeps the source width up to 4096 and never upscales", async () => {
+    const { photoZoomWidth } = await import("./immersive");
+    expect(photoZoomWidth(3000)).toBe(3000);
+    expect(photoZoomWidth(8064)).toBe(4096);
+  });
+});

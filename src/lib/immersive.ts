@@ -101,8 +101,16 @@ export const LIMITS = {
   photoMaxBytes: 20 * 1024 * 1024,
   videoMaxBytes: 50 * 1024 * 1024,
   photoDisplayWidth: 1600,
+  /** Bản nét chỉ tải khi khách bấm phóng to ảnh thực tế. */
+  photoZoomWidth: 4096,
   posterWidth: 640,
 } as const;
+
+/** Chiều ngang bản phóng to của ảnh thực tế; null khi ảnh gốc không lớn hơn bản hiển thị. */
+export function photoZoomWidth(width: number): number | null {
+  if (!(width > LIMITS.photoDisplayWidth)) return null;
+  return Math.min(width, LIMITS.photoZoomWidth);
+}
 
 /** Tỉ lệ chuẩn equirectangular là đúng 2:1 (cho phép sai lệch 1%). */
 export function isEquirectangular(width: number, height: number): boolean {
