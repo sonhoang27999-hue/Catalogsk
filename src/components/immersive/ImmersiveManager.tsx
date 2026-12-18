@@ -235,6 +235,10 @@ function ProductSelect({ value, onChange, products }: { value: string; onChange:
   );
 }
 
+type AddKind = Exclude<SceneKind, "compare"> | "video360";
+const ADD_KINDS: AddKind[] = ["panorama", "video360", "model", "photo", "video"];
+const ADD_KIND_LABEL: Record<AddKind, string> = { ...KIND_LABEL, video360: "Video 360°" };
+
 function AddScene({
   scope,
   products,
@@ -246,14 +250,15 @@ function AddScene({
   nextSort: number;
   onCreated: (id: string) => void;
 }) {
-  const [kind, setKind] = useState<SceneKind>("panorama");
+  // Mặc định chọn Ảnh 360°; "Video 360°" là lối tắt tạo mục video đã đánh dấu 360°.
+  const [kind, setKind] = useState<AddKind>("panorama");
   const [title, setTitle] = useState("");
   const [productId, setProductId] = useState("");
   const [saving, setSaving] = useState(false);
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
-        {(Object.keys(KIND_LABEL) as SceneKind[]).filter((k) => k !== "compare").map((k) => (
+        {ADD_KINDS.map((k) => (
           <button
             key={k}
             type="button"
@@ -261,10 +266,16 @@ function AddScene({
             onClick={() => setKind(k)}
             className={`rounded-md border px-2 py-2 text-xs font-semibold ${kind === k ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
           >
-            {KIND_LABEL[k]}
+            {ADD_KIND_LABEL[k]}
           </button>
         ))}
       </div>
+      {kind === "video360" ? (
+        <p className="text-xs text-muted-foreground">
+          Video 360° kéo xoay ngay trong catalog: sau khi tạo, dán link trỏ thẳng tới file .mp4 (xuất “360 Video”, 3840×1920, H.264).
+          Link YouTube chỉ phát bình thường, khách phải mở sang YouTube mới xoay được.
+        </p>
+      ) : null}
       <Input placeholder="Tiêu đề, ví dụ: Táp-lô ban đêm, Hàng ghế sau…" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
       <ProductSelect value={productId} onChange={setProductId} products={products} />
       <Button
@@ -273,8 +284,16 @@ function AddScene({
         onClick={async () => {
           setSaving(true);
           try {
-            const id = await createScene({ scope, kind, title: title.trim(), productId: productId || null, sort: nextSort });
-            toast.success("Đã tạo bản nháp. Hãy tải tệp lên.");
+            const is360 = kind === "video360";
+            const id = await createScene({
+              scope,
+              kind: is360 ? "video" : kind,
+              title: title.trim(),
+              productId: productId || null,
+              ...(is360 ? { meta: { video360: true } } : {}),
+              sort: nextSort,
+            });
+            toast.success(is360 ? "Đã tạo bản nháp. Hãy dán link video .mp4." : "Đã tạo bản nháp. Hãy dán link hoặc tải tệp lên.");
             onCreated(id);
           } catch (e) {
             toast.error(errMsg(e));
@@ -583,7 +602,7 @@ function SceneEditor({
               <input type="checkbox" className="mt-0.5" checked={video360} onChange={(e) => setVideo360(e.target.checked)} />
               <span>
                 Video 360° — khách kéo để xoay nhìn quanh. Chỉ áp dụng cho link trỏ thẳng tới file .mp4 (không phải Google Drive)
-                (xuất dạng “360 Video” tỉ lệ 2:1, nên 3840×1920, H.264). Video 360° để trên YouTube thì dán link YouTube, không cần đánh dấu. Bấm Lưu sau khi đánh dấu.
+                (xuất dạng “360 Video” tỉ lệ 2:1, nên 3840×1920, H.264). Link YouTube chỉ phát bình thường: khách phải mở sang YouTube mới xoay được. Bấm Lưu sau khi đánh dấu.
               </span>
             </label>
           </>

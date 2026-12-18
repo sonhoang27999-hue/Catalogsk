@@ -47,7 +47,7 @@ export const LazyEmbed = memo(function LazyEmbed({ src, title, className, vertic
           title={title}
           loading="lazy"
           // Con quay + gia tốc kế: video 360° YouTube xoay theo điện thoại; referrer: YouTube từ chối phát khi thiếu (lỗi 153).
-          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen; web-share"
+          allow="accelerometer; gyroscope; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen; web-share; xr-spatial-tracking"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
           className="absolute inset-0 h-full w-full"
