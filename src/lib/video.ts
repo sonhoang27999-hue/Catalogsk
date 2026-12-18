@@ -88,6 +88,18 @@ export function directVideoUrl(input?: string | null): string | null {
   return /\.(mp4|m4v)$/i.test(url.pathname) ? url.toString() : null;
 }
 
+/** Mã video YouTube (watch / youtu.be / shorts / embed / live) hoặc null nếu không phải link YouTube. */
+export function youtubeId(input?: string | null): string | null {
+  const embed = toEmbedUrl(input);
+  const m = embed?.match(/^https:\/\/www\.youtube\.com\/embed\/([\w-]{6,})/);
+  return m?.[1] ?? null;
+}
+
+/** Link mở thẳng video: trên điện thoại có cài ứng dụng YouTube thì trình duyệt chuyển sang ứng dụng. */
+export function youtubeWatchUrl(id: string): string {
+  return `https://www.youtube.com/watch?v=${id}`;
+}
+
 /**
  * Nhận diện video dọc (9:16): TikTok và YouTube Shorts.
  * Dùng để hiển thị khung nhúng đúng tỷ lệ dọc thay vì ép ngang 16:9.

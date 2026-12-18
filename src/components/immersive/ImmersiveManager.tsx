@@ -272,8 +272,8 @@ function AddScene({
       </div>
       {kind === "video360" ? (
         <p className="text-xs text-muted-foreground">
-          Video 360° kéo xoay ngay trong catalog: sau khi tạo, dán link trỏ thẳng tới file .mp4 (xuất “360 Video”, 3840×1920, H.264).
-          Link YouTube chỉ phát bình thường, khách phải mở sang YouTube mới xoay được.
+          Sau khi tạo, dán link YouTube (khách bấm nút để mở ứng dụng YouTube và xoay) hoặc link trỏ thẳng tới file .mp4
+          (xuất “360 Video”, 3840×1920, H.264; khách kéo xoay ngay trong catalog).
         </p>
       ) : null}
       <Input placeholder="Tiêu đề, ví dụ: Táp-lô ban đêm, Hàng ghế sau…" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
@@ -601,8 +601,8 @@ function SceneEditor({
             <label className="flex items-start gap-2 text-xs">
               <input type="checkbox" className="mt-0.5" checked={video360} onChange={(e) => setVideo360(e.target.checked)} />
               <span>
-                Video 360° — khách kéo để xoay nhìn quanh. Chỉ áp dụng cho link trỏ thẳng tới file .mp4 (không phải Google Drive)
-                (xuất dạng “360 Video” tỉ lệ 2:1, nên 3840×1920, H.264). Link YouTube chỉ phát bình thường: khách phải mở sang YouTube mới xoay được. Bấm Lưu sau khi đánh dấu.
+                Video 360° — link YouTube: khách thấy ảnh bìa và nút “Xem 360° trên YouTube” mở thẳng ứng dụng YouTube để xoay (khung nhúng không xoay được).
+                Link file .mp4 (không phải Google Drive, xuất “360 Video” 3840×1920, H.264): khách kéo xoay ngay trong catalog. Bấm Lưu sau khi đánh dấu.
               </span>
             </label>
           </>

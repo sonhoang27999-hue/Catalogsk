@@ -257,3 +257,19 @@ describe("mức ảnh 360° và link giọng nói", () => {
     expect(sceneAudioLink({})).toBe(null);
   });
 });
+
+describe("video 360° trên YouTube", () => {
+  it("lấy mã video và tạo link mở thẳng", async () => {
+    const { youtubeId, youtubeWatchUrl } = await import("./video");
+    for (const u of [
+      "https://www.youtube.com/watch?v=NvrUcWdDYik&utm_source=chatgpt.com",
+      "https://youtu.be/NvrUcWdDYik",
+      "https://www.youtube.com/shorts/NvrUcWdDYik",
+      '<iframe src="https://www.youtube.com/embed/NvrUcWdDYik"></iframe>',
+    ])
+      expect(youtubeId(u)).toBe("NvrUcWdDYik");
+    expect(youtubeId("https://www.tiktok.com/@a/video/7405559094435794183")).toBe(null);
+    expect(youtubeId("")).toBe(null);
+    expect(youtubeWatchUrl("NvrUcWdDYik")).toBe("https://www.youtube.com/watch?v=NvrUcWdDYik");
+  });
+});

@@ -6,7 +6,7 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Box, Expand, Images, Minimize, Orbit, Play, Settings2, SplitSquareHorizontal, Volume2, VolumeX } from "lucide-react";
+import { Box, ExternalLink, Expand, Images, Minimize, Orbit, Play, Settings2, SplitSquareHorizontal, Volume2, VolumeX } from "lucide-react";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
   PUBLIC_BUCKET,
@@ -20,7 +20,7 @@ import {
 import { driveFileId, isVideo360, linkPanoWidth, sceneAudioLink, sceneHasMedia, sceneLink, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
 import { hasWebGL } from "@/lib/webgl";
 import { LazyEmbed } from "@/components/LazyEmbed";
-import { directVideoUrl, isVerticalUrl, toEmbedUrl } from "@/lib/video";
+import { directVideoUrl, isVerticalUrl, toEmbedUrl, youtubeId, youtubeWatchUrl } from "@/lib/video";
 import { CompareSlider } from "./CompareSlider";
 import { PhotoZoom } from "./PhotoZoom";
 
@@ -192,6 +192,8 @@ function ImmersiveStage({
                   src={directVideoUrl(s.videoUrl) ?? ""}
                   className="block aspect-video w-full bg-black"
                 />
+              ) : isVideo360(s.meta) && youtubeId(s.videoUrl) ? (
+                <YouTube360Link id={youtubeId(s.videoUrl) ?? ""} title={s.title} />
               ) : toEmbedUrl(s.videoUrl) ? (
                 <LazyEmbed src={toEmbedUrl(s.videoUrl) ?? ""} title={s.title || "Video"} vertical={isVerticalUrl(s.videoUrl)} />
               ) : null}
@@ -345,6 +347,22 @@ export function ViewerFrame({
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** Video 360° để trên YouTube: khung nhúng không cho xoay, nên chỉ hiện một nút dài mở thẳng YouTube. */
+function YouTube360Link({ id, title }: { id: string; title: string }) {
+  return (
+    <a
+      href={youtubeWatchUrl(id)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Xem 360° trên YouTube: ${title || "video"}`}
+      className="flex w-full items-center justify-center gap-2 bg-primary px-4 py-4 text-sm font-semibold text-primary-foreground"
+    >
+      <ExternalLink className="size-4 shrink-0" />
+      <span>Xem 360° trên YouTube{title ? ` — ${title}` : ""}</span>
+    </a>
   );
 }
 
