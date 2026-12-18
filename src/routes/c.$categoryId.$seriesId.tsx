@@ -16,7 +16,6 @@ import { CutProductButton, PasteBar } from "@/components/admin/CutPaste";
 import { EditButton, externalImage } from "@/components/admin/EditDialogs";
 import { ProductPrice } from "@/components/ProductPrice";
 import { ProductListNote } from "@/components/ProductListNote";
-import { isVerticalUrl, toEmbedUrl } from "@/lib/video";
 import { withCatalogSource } from "@/lib/catalogSource";
 import {
   DETAIL_LINK_LABEL,
@@ -24,7 +23,6 @@ import {
   seriesDescription,
   seriesTitle,
 } from "@/lib/catalogCopy";
-import { LazyEmbed } from "@/components/LazyEmbed";
 import { ProductActions } from "@/components/catalog/WorkflowProvider";
 import { ProductMedia } from "@/components/catalog/ProductMedia";
 import { PageSkeleton } from "@/components/CatalogSkeleton";
@@ -69,7 +67,6 @@ function SeriesPage() {
   const [addOpen, setAddOpen] = useState(false);
 
   const products = useMemo(() => series.models.flatMap((m) => m.products), [series.models]);
-  const videos = useMemo(() => series.models.flatMap((m) => m.videos), [series.models]);
   const targetModel = series.models[0];
   const dealerPrices = useDealerPrices(
     canViewDealerPrice,
@@ -167,24 +164,6 @@ function SeriesPage() {
           </p>
         ) : null}
 
-        {videos.length > 0 ? (
-          <section className="space-y-3 pt-2">
-            <h2 className="text-base font-bold text-foreground">Video lắp đặt thực tế</h2>
-            {videos.map((v) => (
-              <div key={v.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-                <LazyEmbed
-                  src={toEmbedUrl(v.url) ?? v.url}
-                  title={v.title}
-                  vertical={isVerticalUrl(v.url)}
-                />
-                <div className="flex items-center justify-between gap-2 px-3 py-2">
-                  <p className="text-sm font-medium">{v.title}</p>
-                  {isAdmin ? <DeleteButton table="videos" id={v.dbId} name={v.title} /> : null}
-                </div>
-              </div>
-            ))}
-          </section>
-        ) : null}
       </div>
 
       <ImmersiveSection
