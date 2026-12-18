@@ -17,7 +17,7 @@ import {
   type ImmersiveScene,
   type ImmersiveScope,
 } from "@/data/immersive.api";
-import { driveFileId, isVideo360, linkPanoWidth, sceneHasMedia, sceneLink, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
+import { driveFileId, isVideo360, linkPanoWidth, sceneAudioLink, sceneHasMedia, sceneLink, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
 import { hasWebGL } from "@/lib/webgl";
 import { LazyEmbed } from "@/components/LazyEmbed";
 import { directVideoUrl, isVerticalUrl, toEmbedUrl } from "@/lib/video";
@@ -373,7 +373,10 @@ function PanoramaTab({
             ...base,
             previewUrl: sceneLink(s.kind, s.meta, LIMITS.posterWidth) ?? undefined,
             previewWidth: LIMITS.posterWidth,
-            ...(full > base.width ? { hdUrl: sceneLink(s.kind, s.meta, full) ?? undefined, hdWidth: full } : {}),
+            ...(full > base.width
+              ? { hdUrl: sceneLink(s.kind, s.meta, Math.min(full, 8192)) ?? undefined, hdWidth: Math.min(full, 8192) }
+              : {}),
+            ...(full > 8192 ? { xhdUrl: sceneLink(s.kind, s.meta, full) ?? undefined, xhdWidth: full } : {}),
           };
         }
         return {
@@ -399,7 +402,7 @@ function PanoramaTab({
   currentRef.current = current;
   // Lời giới thiệu: phát khi khách bấm mở trình xem; đổi góc thì phát lời của góc mới (nếu có).
   const audioRef = useRef<HTMLAudioElement>(null);
-  const audioUrl = url(scene.publishedMedia.audio);
+  const audioUrl = sceneAudioLink(scene.meta) ?? url(scene.publishedMedia.audio);
   const [opened, setOpened] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const playNarration = useCallback(() => {

@@ -227,6 +227,33 @@ const LINK_EXT: Record<LinkKind, { re: RegExp; hint: string }> = {
 /** Ảnh 360° qua link không qua bước thu nhỏ nên phải vừa bộ nhớ đồ họa của điện thoại. */
 export const LINK_PANORAMA_MAX_WIDTH = 8192;
 
+/** Bản nét nhất lấy từ Drive cho máy tính (ảnh gốc Insta360 ngang 15520px quá nặng để nạp nguyên). */
+export const DRIVE_PANORAMA_MAX_WIDTH = 12000;
+
+/** Link trỏ thẳng tới file giọng nói; Google Drive chặn trình duyệt phát âm thanh từ trang khác nên không dùng được. */
+export function checkAudioLink(input: string): { ok: true; url: string } | { ok: false; error: string } {
+  const raw = input.trim();
+  if (driveFileId(raw))
+    return { ok: false, error: "Google Drive không cho phát file âm thanh từ trang web. Hãy tải file lên bằng nút bên dưới, hoặc dùng link trỏ thẳng tới file .mp3." };
+  let url: URL | null = null;
+  try {
+    url = /\s/.test(raw) ? null : new URL(raw);
+  } catch {
+    url = null;
+  }
+  if (!url || url.protocol !== "https:" || !/\.(mp3|m4a)$/i.test(url.pathname))
+    return { ok: false, error: "Link giọng nói phải bắt đầu bằng https:// và kết thúc bằng .mp3 hoặc .m4a." };
+  return { ok: true, url: url.toString() };
+}
+
+/** Link giọng nói đã lưu của cảnh (meta.audioUrl), ưu tiên hơn file tải lên. */
+export function sceneAudioLink(meta: Record<string, unknown>): string | null {
+  const raw = meta["audioUrl"];
+  if (typeof raw !== "string" || !raw) return null;
+  const check = checkAudioLink(raw);
+  return check.ok ? check.url : null;
+}
+
 /** Mã tệp trong link chia sẻ Google Drive (…/file/d/MÃ/view hoặc ?id=MÃ); null nếu không phải link Drive. */
 export function driveFileId(input: string): string | null {
   let url: URL;

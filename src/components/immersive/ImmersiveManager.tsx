@@ -39,6 +39,8 @@ import {
   checkPhotoFile,
   checkVideoFile,
   checkAudioFile,
+  checkAudioLink,
+  DRIVE_PANORAMA_MAX_WIDTH,
   checkMediaLink,
   draftNarration,
   driveFileId,
@@ -336,6 +338,7 @@ function SceneEditor({
   const [presets, setPresets] = useState<LedScenePreset[]>(scene.led.presets);
   const [ledTag, setLedTag] = useState<string>(typeof scene.meta["ledTag"] === "string" ? (scene.meta["ledTag"] as string) : "");
   const [video360, setVideo360] = useState(isVideo360(scene.meta));
+  const [audioLink, setAudioLink] = useState(typeof scene.meta["audioUrl"] === "string" ? (scene.meta["audioUrl"] as string) : "");
   const [narration, setNarration] = useState(typeof scene.meta["narration"] === "string" ? (scene.meta["narration"] as string) : "");
   const linkKind: LinkKind | null = scene.kind === "panorama" || scene.kind === "photo" || scene.kind === "model" ? scene.kind : null;
   const [linkUrl, setLinkUrl] = useState(typeof scene.meta["linkUrl"] === "string" ? (scene.meta["linkUrl"] as string) : "");
@@ -441,9 +444,9 @@ function SceneEditor({
           if (!check.ok) throw new Error(check.error);
           linkMeta = { linkUrl: check.url, linkWidth: null, linkHeight: null };
           if (linkKind !== "model") {
-            // Drive: đo trên bản ≤ 8192px do Google thu nhỏ (không phải tải ảnh gốc hàng chục MB).
+            // Drive: đo trên bản ≤ 12000px do Google thu nhỏ (không phải tải ảnh gốc hàng chục MB).
             const drive = driveFileId(check.url);
-            const size = await remoteImageSize(drive ? driveImageUrl(drive, LINK_PANORAMA_MAX_WIDTH) : check.url, linkKind === "panorama");
+            const size = await remoteImageSize(drive ? driveImageUrl(drive, DRIVE_PANORAMA_MAX_WIDTH) : check.url, linkKind === "panorama");
             if (linkKind === "panorama") {
               if (!isEquirectangular(size.width, size.height))
                 throw new Error(`Ảnh ${size.width}×${size.height} không phải ảnh cầu 360° (cần tỉ lệ đúng 2:1).`);
@@ -455,6 +458,12 @@ function SceneEditor({
           }
         }
       }
+      let audioUrl: string | null = null;
+      if (scene.kind === "panorama" && audioLink.trim()) {
+        const check = checkAudioLink(audioLink);
+        if (!check.ok) throw new Error(check.error);
+        audioUrl = check.url;
+      }
       await updateScene(scene.id, {
         title: title.trim(),
         caption: caption.trim() || null,
@@ -462,7 +471,7 @@ function SceneEditor({
         videoUrl: scene.kind === "video" ? videoUrl.trim() || null : scene.videoUrl,
         ...(scene.kind === "panorama" ? { hotspots: pano } : {}),
         ...(scene.kind === "model" ? { hotspots: modelHs, led: { materials: ledMaterials, colors: scene.led.colors, presets } } : {}),
-        ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ...linkMeta, ledTag: ledTag || null, narration: narration.trim() || null } } : {}),
+        ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ...linkMeta, ledTag: ledTag || null, narration: narration.trim() || null, audioUrl } } : {}),
         ...(scene.kind === "photo" || scene.kind === "model" ? { meta: { ...scene.meta, ...linkMeta } } : {}),
         ...(scene.kind === "video" ? { meta: { ...scene.meta, video360 } } : {}),
       });
@@ -518,6 +527,14 @@ function SceneEditor({
         {scene.kind === "panorama" ? (
           <div className="space-y-1.5 rounded-md border border-border p-2">
             <p className="text-xs font-semibold">Lời giới thiệu bằng giọng nói (không bắt buộc)</p>
+            <Input value={audioLink} onChange={(e) => setAudioLink(e.target.value)} placeholder="Dán link file .mp3 / .m4a (không dùng được Google Drive)" />
+            <FilePick
+              label={uploading === "audio" ? "Đang tải…" : `Hoặc tải file giọng nói lên catalog (MP3/M4A, ≤ 5MB)${scene.draftMedia.audio ? " ✓" : ""}`}
+              accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
+              disabled={!!uploading}
+              onFile={(f) => upload("audio", f)}
+            />
+            {url(scene.draftMedia.audio) ? <audio controls preload="none" src={url(scene.draftMedia.audio)} className="h-9 w-full" /> : null}
             <Textarea
               value={narration}
               onChange={(e) => setNarration(e.target.value)}
@@ -552,15 +569,8 @@ function SceneEditor({
                 </Button>
               ) : null}
             </div>
-            <FilePick
-              label={uploading === "audio" ? "Đang tải…" : `Tải file giọng nói (MP3/M4A, ≤ 5MB)${scene.draftMedia.audio ? " ✓" : ""}`}
-              accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
-              disabled={!!uploading}
-              onFile={(f) => upload("audio", f)}
-            />
-            {url(scene.draftMedia.audio) ? <audio controls preload="none" src={url(scene.draftMedia.audio)} className="h-9 w-full" /> : null}
             <p className="text-xs text-muted-foreground">
-              Khách nghe khi bấm “Xem cabin 360°”. Đoạn văn chỉ để bạn soạn và thu âm, khách không thấy. Sau khi tải file, bấm “Xuất bản” lại để khách nghe được.
+              Khách nghe khi bấm “Xem cabin 360°”. Có link thì dùng link; file tải lên cần bấm “Xuất bản” lại. Đoạn văn chỉ để bạn soạn và thu âm, khách không thấy.
             </p>
           </div>
         ) : null}

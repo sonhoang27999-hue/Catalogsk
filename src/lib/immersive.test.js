@@ -237,3 +237,23 @@ describe("lời giới thiệu cảnh 360°", () => {
     expect(checkAudioFile({ name: "a.mp3", type: "audio/mpeg", size: 6 * 1024 * 1024 }).ok).toBe(false);
   });
 });
+
+describe("mức ảnh 360° và link giọng nói", () => {
+  const scene = { id: "s", title: "", url: "d", width: 4096, hotspots: [], previewUrl: "p", previewWidth: 640, hdUrl: "h", hdWidth: 8192, xhdUrl: "x", xhdWidth: 12000 };
+  it("điện thoại nạp tới 8192px, máy tính nạp thêm bản 12000px", async () => {
+    const { panoLevels } = await import("../components/immersive/PanoramaViewer");
+    const widths = (o) => panoLevels(scene, o).map((l) => l.width);
+    expect(widths({ maxTex: 16384, coarse: true, saveData: false })).toEqual([640, 4096, 8192]);
+    expect(widths({ maxTex: 16384, coarse: false, saveData: false })).toEqual([640, 4096, 8192, 12000]);
+    expect(widths({ maxTex: 4096, coarse: true, saveData: false })).toEqual([640, 4096]);
+    expect(widths({ maxTex: 16384, coarse: false, saveData: true })).toEqual([640, 4096]);
+  });
+  it("link giọng nói: https .mp3/.m4a, không nhận Google Drive", async () => {
+    const { checkAudioLink, sceneAudioLink } = await import("./immersive");
+    expect(checkAudioLink("https://cdn.example.com/mg5.mp3").ok).toBe(true);
+    expect(checkAudioLink("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view").ok).toBe(false);
+    expect(checkAudioLink("https://cdn.example.com/mg5.wav").ok).toBe(false);
+    expect(sceneAudioLink({ audioUrl: "https://cdn.example.com/mg5.m4a" })).toBe("https://cdn.example.com/mg5.m4a");
+    expect(sceneAudioLink({})).toBe(null);
+  });
+});

@@ -16,10 +16,16 @@ export type PanoScene = {
   /** Ảnh nhỏ 2:1 tải trước (đa độ phân giải). */
   previewUrl?: string | undefined;
   previewWidth?: number | undefined;
-  /** Ảnh gốc HD chỉ dùng trên máy đủ mạnh. */
+  /** Bản nét: máy tính luôn dùng; điện thoại chỉ dùng khi ngang ≤ 8192px (vừa bộ nhớ đồ họa). */
   hdUrl?: string | undefined;
   hdWidth?: number | undefined;
+  /** Bản nét nhất (> 8192px), chỉ nạp trên máy tính khi phóng to sâu. */
+  xhdUrl?: string | undefined;
+  xhdWidth?: number | undefined;
 };
+
+/** Bề ngang lớn nhất điện thoại được nạp: 8192×4096 chiếm khoảng 130MB bộ nhớ đồ họa. */
+export const TOUCH_MAX_PANO_WIDTH = 8192;
 
 
 /** Danh sách mức ảnh tăng dần: preview → hiển thị → (HD nếu máy đủ mạnh). */
@@ -30,8 +36,14 @@ export function panoLevels(s: PanoScene, opts: { maxTex: number; coarse: boolean
   const levels: { url: string; width: number }[] = [];
   if (s.previewUrl && s.previewWidth && s.previewWidth < s.width) levels.push({ url: s.previewUrl, width: s.previewWidth });
   levels.push({ url: s.url, width: Math.min(s.width, opts.maxTex) });
-  if (s.hdUrl && s.hdWidth && s.hdWidth > s.width && s.hdWidth <= opts.maxTex && !opts.coarse && !opts.saveData)
+  if (opts.saveData) return levels;
+  const fits = (w: number) => w <= opts.maxTex && (!opts.coarse || w <= TOUCH_MAX_PANO_WIDTH);
+  let top = s.width;
+  if (s.hdUrl && s.hdWidth && s.hdWidth > top && fits(s.hdWidth)) {
     levels.push({ url: s.hdUrl, width: s.hdWidth });
+    top = s.hdWidth;
+  }
+  if (s.xhdUrl && s.xhdWidth && s.xhdWidth > top && fits(s.xhdWidth)) levels.push({ url: s.xhdUrl, width: s.xhdWidth });
   return levels;
 }
 
