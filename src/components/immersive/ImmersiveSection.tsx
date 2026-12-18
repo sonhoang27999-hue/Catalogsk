@@ -244,7 +244,7 @@ export function ViewerFrame({
   activateLabel: string;
   /** Gọi ngay trong lần bấm kích hoạt (cần cho việc phát âm thanh trên iPhone). */
   onActivate?: () => void;
-  /** Nút phụ nằm trong khung khi trình xem đang mở (vẫn thấy ở chế độ toàn màn hình). */
+  /** Nút phụ nằm trong khung khi trình xem đang mở (vẫn thấy ở chế độ toàn màn hình); tự đặt vị trí absolute. */
   overlay?: React.ReactNode;
   children: (onError: (m: string) => void) => React.ReactNode;
 }) {
@@ -333,7 +333,7 @@ export function ViewerFrame({
           </button>
         </div>
       ) : null}
-      {active && !error && overlay ? <div className="absolute top-2 left-2 z-10">{overlay}</div> : null}
+      {active && !error ? overlay : null}
       {active ? (
         <button
           type="button"
@@ -400,6 +400,14 @@ function PanoramaTab({
   const tags = PANO_LED_TAGS.filter((t) => tagged.some((s) => s.tag === t.id));
   const currentRef = useRef(current);
   currentRef.current = current;
+  // Nút chọn góc: cùng một góc chụp nhiều màu LED (trùng tiêu đề) chỉ hiện một nút, ưu tiên ảnh đang xem / cùng màu.
+  const angles = useMemo(() => {
+    const tagById = new Map(tagged.map((t) => [t.id, t.tag]));
+    const curTag = tagById.get(current) ?? "";
+    const groups = new Map<string, ImmersiveScene[]>();
+    for (const s of scenes) groups.set(s.title || s.id, [...(groups.get(s.title || s.id) ?? []), s]);
+    return [...groups.values()].map((g) => g.find((s) => s.id === current) ?? g.find((s) => tagById.get(s.id) === curTag) ?? g[0]!);
+  }, [scenes, tagged, current]);
   // Lời giới thiệu: phát khi khách bấm mở trình xem; đổi góc thì phát lời của góc mới (nếu có).
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioUrl = sceneAudioLink(scene.meta) ?? url(scene.publishedMedia.audio);
@@ -457,17 +465,37 @@ function PanoramaTab({
           playNarration();
         }}
         overlay={
-          audioUrl ? (
-            <button
-              type="button"
-              onClick={() => (speaking ? audioRef.current?.pause() : playNarration())}
-              aria-label={speaking ? "Tắt lời giới thiệu" : "Nghe lời giới thiệu"}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-background/80 px-3 text-xs font-medium text-foreground backdrop-blur"
-            >
-              {speaking ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
-              {speaking ? "Tắt tiếng" : "Nghe giới thiệu"}
-            </button>
-          ) : null
+          <>
+            {audioUrl ? (
+              <button
+                type="button"
+                onClick={() => (speaking ? audioRef.current?.pause() : playNarration())}
+                aria-label={speaking ? "Tắt lời giới thiệu" : "Nghe lời giới thiệu"}
+                className="absolute top-2 left-2 z-10 flex h-9 items-center gap-1.5 rounded-full bg-background/80 px-3 text-xs font-medium text-foreground backdrop-blur"
+              >
+                {speaking ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+                {speaking ? "Tắt tiếng" : "Nghe giới thiệu"}
+              </button>
+            ) : null}
+            {angles.length > 1 ? (
+              // Nằm trên nút "Xoay theo điện thoại" ở góc dưới, để đổi góc ngay cả khi toàn màn hình.
+              <div className="absolute inset-x-2 bottom-14 z-10 flex gap-1.5 overflow-x-auto" aria-label="Chọn góc nhìn">
+                {angles.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={s.id === current}
+                    onClick={() => setCurrent(s.id)}
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur ${
+                      s.id === current ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground"
+                    }`}
+                  >
+                    {s.title || `Góc ${i + 1}`}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </>
         }
       >
         {(onError) => (
@@ -485,9 +513,9 @@ function PanoramaTab({
           className="hidden"
         />
       ) : null}
-      {scenes.length > 1 ? (
+      {!opened && angles.length > 1 ? (
         <div className="flex gap-1.5 overflow-x-auto" aria-label="Chọn góc nhìn">
-          {scenes.map((s, i) => (
+          {angles.map((s, i) => (
             <button
               key={s.id}
               type="button"
