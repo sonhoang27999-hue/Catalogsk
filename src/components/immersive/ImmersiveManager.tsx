@@ -38,7 +38,15 @@ import {
   checkPanorama,
   checkPhotoFile,
   checkVideoFile,
+  checkMediaLink,
+  driveFileId,
+  driveImageUrl,
+  linkPanoWidth,
+  isEquirectangular,
   isVideo360,
+  sceneLink,
+  LINK_PANORAMA_MAX_WIDTH,
+  type LinkKind,
   photoZoomWidth,
   sceneHasMedia,
   sceneActions,
@@ -130,7 +138,7 @@ export default function ImmersiveManager({ open, onOpenChange, scope, targetName
               </p>
             ) : null}
             {scenes.map((s, i) => {
-              const ready = sceneHasMedia(s.kind, s.draftMedia, s.videoUrl);
+              const ready = sceneHasMedia(s.kind, s.draftMedia, s.videoUrl, s.meta);
               const changed =
                 s.status === "published" && mediaPaths(s.draftMedia).join() !== mediaPaths(s.publishedMedia).join();
               const act = sceneActions(s.status, changed);
@@ -324,6 +332,9 @@ function SceneEditor({
   const [presets, setPresets] = useState<LedScenePreset[]>(scene.led.presets);
   const [ledTag, setLedTag] = useState<string>(typeof scene.meta["ledTag"] === "string" ? (scene.meta["ledTag"] as string) : "");
   const [video360, setVideo360] = useState(isVideo360(scene.meta));
+  const linkKind: LinkKind | null = scene.kind === "panorama" || scene.kind === "photo" || scene.kind === "model" ? scene.kind : null;
+  const [linkUrl, setLinkUrl] = useState(typeof scene.meta["linkUrl"] === "string" ? (scene.meta["linkUrl"] as string) : "");
+  const savedLink = sceneLink(scene.kind, scene.meta);
   const [placing, setPlacing] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -412,6 +423,29 @@ function SceneEditor({
     }
     setSaving(true);
     try {
+      // Link ngoài: kiểm tra đuôi tệp, rồi tải thử ảnh để chắc link công khai và (ảnh 360°) cho phép CORS.
+      let linkMeta: Record<string, unknown> = {};
+      if (linkKind) {
+        linkMeta = { linkUrl: null, linkWidth: null, linkHeight: null };
+        if (linkUrl.trim()) {
+          const check = checkMediaLink(linkKind, linkUrl);
+          if (!check.ok) throw new Error(check.error);
+          linkMeta = { linkUrl: check.url, linkWidth: null, linkHeight: null };
+          if (linkKind !== "model") {
+            // Drive: đo trên bản ≤ 8192px do Google thu nhỏ (không phải tải ảnh gốc hàng chục MB).
+            const drive = driveFileId(check.url);
+            const size = await remoteImageSize(drive ? driveImageUrl(drive, LINK_PANORAMA_MAX_WIDTH) : check.url, linkKind === "panorama");
+            if (linkKind === "panorama") {
+              if (!isEquirectangular(size.width, size.height))
+                throw new Error(`Ảnh ${size.width}×${size.height} không phải ảnh cầu 360° (cần tỉ lệ đúng 2:1).`);
+              if (size.width < LIMITS.panoramaMinWidth) throw new Error(`Ảnh quá nhỏ (${size.width}px).`);
+              if (!drive && size.width > LINK_PANORAMA_MAX_WIDTH)
+                throw new Error(`Ảnh ${size.width}px quá lớn cho điện thoại. Hãy xuất ảnh ngang tối đa ${LINK_PANORAMA_MAX_WIDTH}px.`);
+            }
+            linkMeta = { linkUrl: check.url, linkWidth: size.width, linkHeight: size.height };
+          }
+        }
+      }
       await updateScene(scene.id, {
         title: title.trim(),
         caption: caption.trim() || null,
@@ -419,7 +453,8 @@ function SceneEditor({
         videoUrl: scene.kind === "video" ? videoUrl.trim() || null : scene.videoUrl,
         ...(scene.kind === "panorama" ? { hotspots: pano } : {}),
         ...(scene.kind === "model" ? { hotspots: modelHs, led: { materials: ledMaterials, colors: scene.led.colors, presets } } : {}),
-        ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ledTag: ledTag || null } } : {}),
+        ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ...linkMeta, ledTag: ledTag || null } } : {}),
+        ...(scene.kind === "photo" || scene.kind === "model" ? { meta: { ...scene.meta, ...linkMeta } } : {}),
         ...(scene.kind === "video" ? { meta: { ...scene.meta, video360 } } : {}),
       });
       await onSaved();
@@ -437,17 +472,18 @@ function SceneEditor({
       {
         id: scene.id,
         title: scene.title,
-        url: url(scene.draftMedia.display) ?? "",
-        width: Number(scene.meta["displayWidth"]) || LIMITS.panoramaDisplayWidth,
+        url: savedLink ?? url(scene.draftMedia.display) ?? "",
+        width: savedLink ? linkPanoWidth(scene.meta) : Number(scene.meta["displayWidth"]) || LIMITS.panoramaDisplayWidth,
         hotspots: pano,
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene.id, urlsQ.data, pano],
+    [scene.id, urlsQ.data, pano, savedLink],
   );
 
   const canPreview =
-    (scene.kind === "panorama" && url(scene.draftMedia.display)) || (scene.kind === "model" && url(scene.draftMedia.original));
+    (scene.kind === "panorama" && (savedLink || url(scene.draftMedia.display))) ||
+    (scene.kind === "model" && (savedLink || url(scene.draftMedia.original)));
 
   return (
     <div className="mt-3 space-y-3 border-t border-border pt-3">
@@ -456,17 +492,18 @@ function SceneEditor({
       <ProductSelect value={productId} onChange={setProductId} products={products} />
 
       <div className="space-y-1.5">
-        {scene.kind === "panorama" ? (
-          <FilePick label={uploading ? "Đang xử lý ảnh…" : "Tải ảnh cầu 360° (JPEG/WebP, tỉ lệ 2:1, ≤ 50MB)"} accept="image/jpeg,image/webp" disabled={!!uploading} onFile={(f) => upload("original", f)} />
-        ) : null}
-        {scene.kind === "model" ? (
-          <>
-            <FilePick label={uploading === "original" ? "Đang tải…" : "Tải mô hình .glb (≤ 50MB)"} accept=".glb,model/gltf-binary" disabled={!!uploading} onFile={(f) => upload("original", f)} />
-            <FilePick label="Ảnh poster (không bắt buộc)" accept="image/*" disabled={!!uploading} onFile={(f) => upload("poster", f)} />
-          </>
-        ) : null}
-        {scene.kind === "photo" ? (
-          <FilePick label={uploading ? "Đang tải…" : "Tải ảnh thực tế (ảnh gốc từ camera, ≤ 20MB) — khách phóng to được"} accept="image/jpeg,image/webp,image/png" disabled={!!uploading} onFile={(f) => upload("display", f)} />
+        {linkKind ? (
+          <div className="space-y-1">
+            <Input
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              placeholder={linkKind === "model" ? "Dán link Google Drive hoặc link file .glb" : "Dán link Google Drive hoặc link ảnh .jpg / .webp"}
+            />
+            <p className="text-xs text-muted-foreground">
+              Khách xem tệp trực tiếp từ link này. Google Drive: đặt quyền “Bất kỳ ai có đường liên kết”.
+              {linkKind === "panorama" ? " Ảnh phải đúng tỉ lệ 2:1." : ""} Bấm Lưu để kiểm tra link.
+            </p>
+          </div>
         ) : null}
         {scene.kind === "compare" ? (
           <>
@@ -476,14 +513,12 @@ function SceneEditor({
         ) : null}
         {scene.kind === "video" ? (
           <>
-            <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Link YouTube / TikTok / Facebook / Drive" />
-            <FilePick label={uploading === "original" ? "Đang tải…" : "Hoặc tải video MP4 (≤ 50MB)"} accept="video/mp4" disabled={!!uploading} onFile={(f) => upload("original", f)} />
-            <FilePick label="Ảnh poster (không bắt buộc)" accept="image/*" disabled={!!uploading} onFile={(f) => upload("poster", f)} />
+            <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Dán link YouTube / TikTok / Facebook / Drive, hoặc link file .mp4" />
             <label className="flex items-start gap-2 text-xs">
               <input type="checkbox" className="mt-0.5" checked={video360} onChange={(e) => setVideo360(e.target.checked)} />
               <span>
-                Video 360° — khách kéo để xoay nhìn quanh. Chỉ áp dụng cho file MP4 tải lên, xuất dạng “360 Video” tỉ lệ 2:1
-                (nên 3840×1920, H.264). Bấm Lưu sau khi đánh dấu.
+                Video 360° — khách kéo để xoay nhìn quanh. Áp dụng cho link Google Drive hoặc link trỏ thẳng tới file .mp4
+                (xuất dạng “360 Video” tỉ lệ 2:1, nên 3840×1920, H.264). Link YouTube tự xoay theo YouTube. Bấm Lưu sau khi đánh dấu.
               </span>
             </label>
           </>
@@ -495,8 +530,8 @@ function SceneEditor({
         ) : null}
       </div>
 
-      {(scene.kind === "photo" || scene.kind === "compare") && url(scene.draftMedia.display) ? (
-        <img src={url(scene.draftMedia.display)} alt="" className="max-h-48 rounded-md" />
+      {(scene.kind === "photo" || scene.kind === "compare") && (savedLink || url(scene.draftMedia.display)) ? (
+        <img src={savedLink ?? url(scene.draftMedia.display)} alt="" className="max-h-48 rounded-md" />
       ) : null}
 
       {canPreview ? (
@@ -527,7 +562,7 @@ function SceneEditor({
                   />
                 ) : (
                   <ModelViewer
-                    url={url(scene.draftMedia.original) ?? ""}
+                    url={savedLink ?? url(scene.draftMedia.original) ?? ""}
                     hotspots={modelHs}
                     led={{ materials: ledMaterials, colors: scene.led.colors, presets }}
                     onMaterials={(all, tags) => {
@@ -646,7 +681,7 @@ function SceneEditor({
       </Button>
       {scene.status === "published" ? (
         <p className="text-[11px] text-muted-foreground">
-          Tiêu đề, điểm và vùng LED áp dụng ngay cho khách. Tệp mới tải lên chỉ hiện với khách sau khi bấm "Xuất bản" lại.
+          Tiêu đề, link, điểm và vùng LED áp dụng ngay cho khách sau khi bấm Lưu.
         </p>
       ) : null}
     </div>
@@ -667,11 +702,23 @@ function CaptureGuide() {
         <li><b>Mỗi góc cabin là một ảnh</b>: ví dụ "Ghế lái", "Hàng ghế sau", "Cốp". Sau đó dùng "Thêm điểm" để nối các góc với nhau.</li>
         <li><b>Ghép ảnh (stitching):</b> để app tự ghép, hoặc ghép bằng phần mềm ngoài (PTGui, Hugin). Sửa đường nối lỗi trước khi xuất.</li>
         <li><b>Xuất file:</b> JPEG hoặc WebP, <b>tỉ lệ đúng 2:1</b> (ví dụ 8192×4096 hoặc 6000×3000), tối thiểu 4096×2048, dưới 50MB.</li>
-        <li><b>Tải lên:</b> Thêm mới → Ảnh 360° → Tạo bản nháp → tải ảnh. Hệ thống tự tạo bản nhẹ để xem nhanh. Kiểm tra bằng "Xem trước" rồi bấm "Xuất bản".</li>
+        <li><b>Đưa lên catalog:</b> tải ảnh lên nơi lưu trữ ngoài (ví dụ Cloudflare R2) → Thêm mới → Ảnh 360° → Tạo bản nháp → dán link ảnh → Lưu. Kiểm tra bằng "Xem trước" rồi bấm "Xuất bản".</li>
       </ol>
       <p className="text-xs text-muted-foreground">
         Mô hình 3D: chỉ dùng file .glb do đơn vị dựng hình cung cấp. Muốn khách đổi màu LED, file phải có material riêng cho dải LED (đặt tên rõ ràng, ví dụ LED_Door).
       </p>
     </div>
   );
+}
+
+/** Đo ảnh ở link ngoài; `cors` = true thì chỉ thành công khi nơi lưu cho phép CORS (bắt buộc với WebGL). */
+function remoteImageSize(src: string, cors: boolean): Promise<{ width: number; height: number }> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = "anonymous";
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () =>
+      reject(new Error(cors ? "Không tải được ảnh từ link. Kiểm tra link công khai và nơi lưu đã bật CORS." : "Không tải được ảnh từ link. Kiểm tra link công khai."));
+    img.src = src;
+  });
 }

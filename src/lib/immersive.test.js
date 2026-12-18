@@ -150,3 +150,61 @@ describe("video 360°", () => {
     expect(dragToLook({ lon: 0, lat: 80 }, 0, 500, 75, 750).lat).toBe(85);
   });
 });
+
+describe("directVideoUrl", () => {
+  it("chỉ nhận link https trỏ thẳng tới file mp4", async () => {
+    const { directVideoUrl } = await import("./video");
+    expect(directVideoUrl("https://cdn.example.com/mg5/cabin.mp4?v=2")).toBe("https://cdn.example.com/mg5/cabin.mp4?v=2");
+    expect(directVideoUrl("http://cdn.example.com/a.mp4")).toBe(null);
+    expect(directVideoUrl("https://youtu.be/abc123")).toBe(null);
+    expect(directVideoUrl('<iframe src="https://x.com/a.mp4"></iframe>')).toBe(null);
+    expect(directVideoUrl("")).toBe(null);
+  });
+});
+
+describe("link ngoài cho ảnh và mô hình", () => {
+  it("kiểm tra https và đuôi tệp theo loại cảnh", async () => {
+    const { checkMediaLink } = await import("./immersive");
+    expect(checkMediaLink("panorama", " https://cdn.example.com/mg5/red.jpg ")).toEqual({ ok: true, url: "https://cdn.example.com/mg5/red.jpg" });
+    expect(checkMediaLink("panorama", "https://cdn.example.com/a.png").ok).toBe(false);
+    expect(checkMediaLink("photo", "https://cdn.example.com/a.PNG").ok).toBe(true);
+    expect(checkMediaLink("model", "https://cdn.example.com/a.glb?v=1").ok).toBe(true);
+    expect(checkMediaLink("model", "http://cdn.example.com/a.glb").ok).toBe(false);
+    expect(checkMediaLink("photo", "khong phai link").ok).toBe(false);
+  });
+  it("cảnh chỉ có link vẫn tính là có dữ liệu; video không dùng linkUrl", async () => {
+    const { sceneHasMedia, sceneLink } = await import("./immersive");
+    const meta = { linkUrl: "https://cdn.example.com/a.jpg" };
+    expect(sceneHasMedia("panorama", {}, null, meta)).toBe(true);
+    expect(sceneHasMedia("panorama", {}, null, {})).toBe(false);
+    expect(sceneHasMedia("model", {}, null, meta)).toBe(false);
+    expect(sceneLink("video", meta)).toBe(null);
+  });
+});
+
+describe("link Google Drive", () => {
+  const share = "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=drive_link";
+  it("lấy mã tệp từ các dạng link Drive", async () => {
+    const { driveFileId } = await import("./immersive");
+    expect(driveFileId(share)).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz012345");
+    expect(driveFileId("https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345")).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz012345");
+    expect(driveFileId("https://example.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")).toBe(null);
+    expect(driveFileId("https://drive.google.com/drive/folders/")).toBe(null);
+  });
+  it("ảnh lấy bản thu nhỏ theo chiều ngang, mô hình lấy tệp gốc", async () => {
+    const { sceneLink, linkPanoWidth, checkMediaLink } = await import("./immersive");
+    const meta = { linkUrl: share, linkWidth: 8192 };
+    expect(checkMediaLink("panorama", share).ok).toBe(true);
+    expect(sceneLink("panorama", meta)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096");
+    expect(sceneLink("photo", meta)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w1600");
+    expect(sceneLink("photo", meta, 4096)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096");
+    expect(sceneLink("model", meta)).toBe("https://drive.usercontent.google.com/download?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345&export=download");
+    expect(linkPanoWidth(meta)).toBe(4096);
+    expect(linkPanoWidth({ linkUrl: "https://cdn.example.com/a.jpg", linkWidth: 6000 })).toBe(6000);
+  });
+  it("video 360° trên Drive đọc tệp gốc; video thường trên Drive vẫn nhúng", async () => {
+    const { directVideoUrl } = await import("./video");
+    expect(directVideoUrl(share, true)).toBe("https://drive.usercontent.google.com/download?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345&export=download");
+    expect(directVideoUrl(share)).toBe(null);
+  });
+});

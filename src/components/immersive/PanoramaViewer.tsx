@@ -23,6 +23,9 @@ export type PanoScene = {
 
 
 /** Danh sách mức ảnh tăng dần: preview → hiển thị → (HD nếu máy đủ mạnh). */
+/** Tỉ lệ quy đổi bề ngang ảnh cầu sang thang chọn mức của Marzipano (≈ π). */
+export const EQUIRECT_LEVEL_SCALE = 3;
+
 export function panoLevels(s: PanoScene, opts: { maxTex: number; coarse: boolean; saveData: boolean }) {
   const levels: { url: string; width: number }[] = [];
   if (s.previewUrl && s.previewWidth && s.previewWidth < s.width) levels.push({ url: s.previewUrl, width: s.previewWidth });
@@ -123,7 +126,9 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
         saveData: Boolean(conn?.saveData),
       });
       const source = new Marzipano.ImageUrlSource((tile: { z: number }) => ({ url: levels[tile.z]?.url ?? data.url }));
-      const geometry = new Marzipano.EquirectGeometry(levels.map((l) => ({ width: l.width })));
+      // Marzipano chọn mức theo công thức của ảnh khối (mỗi mặt 90°); ảnh cầu trải 180° theo chiều dọc
+      // nên phải khai báo nhỏ đi ~3 lần, nếu không khung nhỏ sẽ dừng mãi ở bản xem nhanh bị mờ.
+      const geometry = new Marzipano.EquirectGeometry(levels.map((l) => ({ width: Math.round(l.width / EQUIRECT_LEVEL_SCALE) })));
       const top = levels[levels.length - 1]!.width;
       const limiter = Marzipano.RectilinearView.limit.traditional(top, (110 * Math.PI) / 180);
       const view = new Marzipano.RectilinearView({ yaw: 0, pitch: 0, fov: (95 * Math.PI) / 180 }, limiter);

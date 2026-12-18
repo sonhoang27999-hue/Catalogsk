@@ -17,10 +17,10 @@ import {
   type ImmersiveScene,
   type ImmersiveScope,
 } from "@/data/immersive.api";
-import { isVideo360, sceneHasMedia, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
+import { driveFileId, isVideo360, linkPanoWidth, sceneHasMedia, sceneLink, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
 import { hasWebGL } from "@/lib/webgl";
 import { LazyEmbed } from "@/components/LazyEmbed";
-import { isVerticalUrl, toEmbedUrl } from "@/lib/video";
+import { directVideoUrl, isVerticalUrl, toEmbedUrl } from "@/lib/video";
 import { CompareSlider } from "./CompareSlider";
 import { PhotoZoom } from "./PhotoZoom";
 
@@ -74,7 +74,7 @@ export function ImmersiveSection({
   const published = useMemo(
     () =>
       (scenesQ.data ?? []).filter(
-        (s) => s.status === "published" && sceneHasMedia(s.kind, s.publishedMedia, s.videoUrl),
+        (s) => s.status === "published" && sceneHasMedia(s.kind, s.publishedMedia, s.videoUrl, s.meta),
       ),
     [scenesQ.data],
   );
@@ -154,8 +154,8 @@ function ImmersiveStage({
             <figure key={s.id} className="sk-edge overflow-hidden rounded-lg bg-card">
               {s.kind === "photo" ? (
                 <PhotoZoom
-                  src={url(s.publishedMedia.display ?? s.publishedMedia.original)}
-                  zoomSrc={url(s.publishedMedia.original)}
+                  src={sceneLink(s.kind, s.meta) ?? url(s.publishedMedia.display ?? s.publishedMedia.original)}
+                  zoomSrc={sceneLink(s.kind, s.meta, LIMITS.photoZoomWidth) ?? url(s.publishedMedia.original)}
                   alt={s.title || "Ảnh lắp đặt thực tế"}
                 />
               ) : s.publishedMedia.original && isVideo360(s.meta) ? (
@@ -173,6 +173,23 @@ function ImmersiveStage({
                   preload="none"
                   poster={url(s.publishedMedia.poster)}
                   src={url(s.publishedMedia.original)}
+                  className="block aspect-video w-full bg-black"
+                />
+              ) : isVideo360(s.meta) && directVideoUrl(s.videoUrl, true) ? (
+                <ViewerFrame
+                  poster={url(s.publishedMedia.poster)}
+                  label="Kéo hoặc vuốt để xoay nhìn quanh"
+                  activateLabel="Xem video 360°"
+                >
+                  {(onError) => <Video360Viewer url={directVideoUrl(s.videoUrl, true) ?? ""} onError={onError} />}
+                </ViewerFrame>
+              ) : directVideoUrl(s.videoUrl) ? (
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={url(s.publishedMedia.poster)}
+                  src={directVideoUrl(s.videoUrl) ?? ""}
                   className="block aspect-video w-full bg-black"
                 />
               ) : toEmbedUrl(s.videoUrl) ? (
@@ -335,17 +352,34 @@ function PanoramaTab({
   const [current, setCurrent] = useState(scenes[0]!.id);
   const data = useMemo(
     () =>
-      scenes.map((s) => ({
-        id: s.id,
-        title: s.title,
-        url: url(s.publishedMedia.display ?? s.publishedMedia.original) ?? "",
-        width: Number(s.meta["displayWidth"]) || LIMITS.panoramaDisplayWidth,
-        hotspots: s.panoHotspots.filter((h) => !h.targetSceneId || scenes.some((x) => x.id === h.targetSceneId)),
-        previewUrl: url(s.publishedMedia.poster),
-        previewWidth: Math.min(LIMITS.posterWidth, Number(s.meta["width"]) || LIMITS.posterWidth),
-        hdUrl: Number(s.meta["bytes"]) <= 20 * 1024 * 1024 ? url(s.publishedMedia.original) : undefined,
-        hdWidth: Number(s.meta["width"]) || undefined,
-      })),
+      scenes.map((s) => {
+        const hotspots = s.panoHotspots.filter((h) => !h.targetSceneId || scenes.some((x) => x.id === h.targetSceneId));
+        const link = sceneLink(s.kind, s.meta);
+        // Ảnh qua link ngoài: một mức duy nhất, đúng kích thước đã đo lúc lưu.
+        if (link) {
+          const base = { id: s.id, title: s.title, url: link, width: linkPanoWidth(s.meta), hotspots };
+          // Drive tự thu nhỏ theo yêu cầu: thêm bản xem nhanh và bản nét (bản nét chỉ nạp trên máy tính).
+          if (!driveFileId(String(s.meta["linkUrl"]))) return base;
+          const full = Number(s.meta["linkWidth"]) || 0;
+          return {
+            ...base,
+            previewUrl: sceneLink(s.kind, s.meta, LIMITS.posterWidth) ?? undefined,
+            previewWidth: LIMITS.posterWidth,
+            ...(full > base.width ? { hdUrl: sceneLink(s.kind, s.meta, full) ?? undefined, hdWidth: full } : {}),
+          };
+        }
+        return {
+          id: s.id,
+          title: s.title,
+          url: url(s.publishedMedia.display ?? s.publishedMedia.original) ?? "",
+          width: Number(s.meta["displayWidth"]) || LIMITS.panoramaDisplayWidth,
+          hotspots,
+          previewUrl: url(s.publishedMedia.poster),
+          previewWidth: Math.min(LIMITS.posterWidth, Number(s.meta["width"]) || LIMITS.posterWidth),
+          hdUrl: Number(s.meta["bytes"]) <= 20 * 1024 * 1024 ? url(s.publishedMedia.original) : undefined,
+          hdWidth: Number(s.meta["width"]) || undefined,
+        };
+      }),
     [scenes, url],
   );
   const scene = scenes.find((s) => s.id === current) ?? scenes[0]!;
@@ -386,7 +420,10 @@ function PanoramaTab({
         </div>
       ) : null}
       <ViewerFrame
-        poster={url(scenes[0]!.publishedMedia.poster)}
+        poster={
+          url(scenes[0]!.publishedMedia.poster) ??
+          (driveFileId(String(scenes[0]!.meta["linkUrl"] ?? "")) ? (sceneLink("panorama", scenes[0]!.meta, LIMITS.posterWidth) ?? undefined) : undefined)
+        }
         label="Kéo, vuốt hoặc chụm để xoay và phóng to"
         activateLabel="Xem cabin 360°"
       >
@@ -437,7 +474,7 @@ function ModelTab({
       >
         {(onError) => (
           <ModelViewer
-            url={url(scene.publishedMedia.original) ?? ""}
+            url={sceneLink(scene.kind, scene.meta) ?? url(scene.publishedMedia.original) ?? ""}
             hotspots={scene.modelHotspots}
             led={scene.led}
             onError={onError}

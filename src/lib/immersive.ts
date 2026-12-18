@@ -182,8 +182,90 @@ export function dragToLook(
   return { lon, lat: clamp(look.lat + dy * perPx, -85, 85) };
 }
 
+export type LinkKind = "panorama" | "photo" | "model";
+
+const LINK_EXT: Record<LinkKind, { re: RegExp; hint: string }> = {
+  panorama: { re: /\.(jpe?g|webp)$/i, hint: ".jpg hoặc .webp" },
+  photo: { re: /\.(jpe?g|webp|png)$/i, hint: ".jpg, .webp hoặc .png" },
+  model: { re: /\.glb$/i, hint: ".glb" },
+};
+
+/** Ảnh 360° qua link không qua bước thu nhỏ nên phải vừa bộ nhớ đồ họa của điện thoại. */
+export const LINK_PANORAMA_MAX_WIDTH = 8192;
+
+/** Mã tệp trong link chia sẻ Google Drive (…/file/d/MÃ/view hoặc ?id=MÃ); null nếu không phải link Drive. */
+export function driveFileId(input: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(input.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || !/^(drive|docs)\.google\.com$/i.test(url.hostname)) return null;
+  const id = url.pathname.match(/\/file\/d\/([\w-]+)/)?.[1] ?? url.searchParams.get("id");
+  return id && /^[\w-]{10,}$/.test(id) ? id : null;
+}
+
+/** Ảnh Drive do Google thu nhỏ sẵn theo chiều ngang (không phóng to quá ảnh gốc), cho phép CORS. */
+export function driveImageUrl(id: string, width: number): string {
+  return `https://lh3.googleusercontent.com/d/${id}=w${Math.round(width)}`;
+}
+
+/** Tệp gốc trên Drive (mô hình .glb, video .mp4), cho phép CORS. */
+export function driveDownloadUrl(id: string): string {
+  return `https://drive.usercontent.google.com/download?id=${id}&export=download`;
+}
+
+/** Chiều ngang ảnh 360° dùng cho mức hiển thị chính của một cảnh gắn link. */
+export function linkPanoWidth(meta: Record<string, unknown>): number {
+  const measured = Number(meta["linkWidth"]) || LIMITS.panoramaDisplayWidth;
+  const isDrive = typeof meta["linkUrl"] === "string" && driveFileId(meta["linkUrl"] as string);
+  return isDrive ? Math.min(measured, LIMITS.panoramaDisplayWidth) : measured;
+}
+
+/**
+ * Link ngoài: link chia sẻ Google Drive (đặt quyền "Bất kỳ ai có đường liên kết"), hoặc link https
+ * trỏ thẳng tới tệp đúng đuôi của loại cảnh (Cloudflare R2, Bunny…).
+ */
+export function checkMediaLink(kind: LinkKind, input: string): { ok: true; url: string } | { ok: false; error: string } {
+  const raw = input.trim();
+  const drive = driveFileId(raw);
+  if (drive) return { ok: true, url: `https://drive.google.com/file/d/${drive}/view` };
+  let url: URL | null = null;
+  try {
+    url = /\s/.test(raw) ? null : new URL(raw);
+  } catch {
+    url = null;
+  }
+  if (!url || url.protocol !== "https:") return { ok: false, error: "Link phải bắt đầu bằng https:// (link Google Drive hoặc link trỏ thẳng tới tệp)." };
+  if (!LINK_EXT[kind].re.test(url.pathname)) return { ok: false, error: `Link phải là link Google Drive hoặc kết thúc bằng ${LINK_EXT[kind].hint}.` };
+  return { ok: true, url: url.toString() };
+}
+
+/**
+ * Địa chỉ tệp của cảnh gắn link (meta.linkUrl); có link thì dùng link thay cho tệp tải lên.
+ * Link Drive: ảnh lấy bản thu nhỏ theo `width` (mặc định 4096 cho ảnh 360°, 1600 cho ảnh thường).
+ */
+export function sceneLink(kind: SceneKind, meta: Record<string, unknown>, width?: number): string | null {
+  if (kind !== "panorama" && kind !== "photo" && kind !== "model") return null;
+  const raw = meta["linkUrl"];
+  if (typeof raw !== "string" || !raw) return null;
+  const check = checkMediaLink(kind, raw);
+  if (!check.ok) return null;
+  const drive = driveFileId(check.url);
+  if (!drive) return check.url;
+  if (kind === "model") return driveDownloadUrl(drive);
+  return driveImageUrl(drive, width ?? (kind === "panorama" ? LIMITS.panoramaDisplayWidth : LIMITS.photoDisplayWidth));
+}
+
 /** Một cảnh có đủ dữ liệu để khách xem hay không — thiếu thì không hiển thị. */
-export function sceneHasMedia(kind: SceneKind, media: SceneMedia, videoUrl?: string | null): boolean {
+export function sceneHasMedia(
+  kind: SceneKind,
+  media: SceneMedia,
+  videoUrl?: string | null,
+  meta?: Record<string, unknown>,
+): boolean {
+  if (meta && sceneLink(kind, meta)) return true;
   switch (kind) {
     case "panorama":
       return Boolean(media.display || media.original);
