@@ -131,7 +131,6 @@ export async function createScene(input: {
   title: string;
   caption?: string;
   productId?: string | null;
-  meta?: Record<string, unknown>;
   sort: number;
 }): Promise<string> {
   const { data, error } = await supabase
@@ -143,7 +142,6 @@ export async function createScene(input: {
       kind: input.kind,
       title: input.title,
       caption: input.caption || null,
-      ...(input.meta ? { meta: input.meta as Json } : {}),
       sort: input.sort,
     })
     .select("id")

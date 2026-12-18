@@ -235,9 +235,7 @@ function ProductSelect({ value, onChange, products }: { value: string; onChange:
   );
 }
 
-type AddKind = Exclude<SceneKind, "compare"> | "video360";
-const ADD_KINDS: AddKind[] = ["panorama", "video360", "model", "photo", "video"];
-const ADD_KIND_LABEL: Record<AddKind, string> = { ...KIND_LABEL, video360: "Video 360°" };
+const ADD_KINDS: SceneKind[] = ["panorama", "model", "photo", "video"];
 
 function AddScene({
   scope,
@@ -250,8 +248,7 @@ function AddScene({
   nextSort: number;
   onCreated: (id: string) => void;
 }) {
-  // Mặc định chọn Ảnh 360°; "Video 360°" là lối tắt tạo mục video đã đánh dấu 360°.
-  const [kind, setKind] = useState<AddKind>("panorama");
+  const [kind, setKind] = useState<SceneKind>("panorama");
   const [title, setTitle] = useState("");
   const [productId, setProductId] = useState("");
   const [saving, setSaving] = useState(false);
@@ -266,14 +263,14 @@ function AddScene({
             onClick={() => setKind(k)}
             className={`rounded-md border px-2 py-2 text-xs font-semibold ${kind === k ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
           >
-            {ADD_KIND_LABEL[k]}
+            {KIND_LABEL[k]}
           </button>
         ))}
       </div>
-      {kind === "video360" ? (
+      {kind === "video" ? (
         <p className="text-xs text-muted-foreground">
-          Sau khi tạo, dán link YouTube (khách bấm nút để mở ứng dụng YouTube và xoay) hoặc link trỏ thẳng tới file .mp4
-          (xuất “360 Video”, 3840×1920, H.264; khách kéo xoay ngay trong catalog).
+          Sau khi tạo, dán link video. Nếu là video 360°, nhớ tick ô “Video 360°” rồi Lưu: link YouTube sẽ hiện nút mở ứng dụng
+          YouTube để xoay, link .mp4 thì khách kéo xoay ngay trong catalog.
         </p>
       ) : null}
       <Input placeholder="Tiêu đề, ví dụ: Táp-lô ban đêm, Hàng ghế sau…" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
@@ -284,16 +281,8 @@ function AddScene({
         onClick={async () => {
           setSaving(true);
           try {
-            const is360 = kind === "video360";
-            const id = await createScene({
-              scope,
-              kind: is360 ? "video" : kind,
-              title: title.trim(),
-              productId: productId || null,
-              ...(is360 ? { meta: { video360: true } } : {}),
-              sort: nextSort,
-            });
-            toast.success(is360 ? "Đã tạo bản nháp. Hãy dán link video .mp4." : "Đã tạo bản nháp. Hãy dán link hoặc tải tệp lên.");
+            const id = await createScene({ scope, kind, title: title.trim(), productId: productId || null, sort: nextSort });
+            toast.success("Đã tạo bản nháp. Hãy dán link hoặc tải tệp lên.");
             onCreated(id);
           } catch (e) {
             toast.error(errMsg(e));
