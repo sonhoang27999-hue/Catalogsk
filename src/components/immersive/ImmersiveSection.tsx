@@ -6,7 +6,7 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Box, Expand, Images, Minimize, Orbit, Play, Settings2, SplitSquareHorizontal } from "lucide-react";
+import { Box, Expand, Images, Minimize, Orbit, Play, Settings2, SplitSquareHorizontal, Volume2, VolumeX } from "lucide-react";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
   PUBLIC_BUCKET,
@@ -175,13 +175,13 @@ function ImmersiveStage({
                   src={url(s.publishedMedia.original)}
                   className="block aspect-video w-full bg-black"
                 />
-              ) : isVideo360(s.meta) && directVideoUrl(s.videoUrl, true) ? (
+              ) : isVideo360(s.meta) && directVideoUrl(s.videoUrl) ? (
                 <ViewerFrame
                   poster={url(s.publishedMedia.poster)}
                   label="Kéo hoặc vuốt để xoay nhìn quanh"
                   activateLabel="Xem video 360°"
                 >
-                  {(onError) => <Video360Viewer url={directVideoUrl(s.videoUrl, true) ?? ""} onError={onError} />}
+                  {(onError) => <Video360Viewer url={directVideoUrl(s.videoUrl) ?? ""} onError={onError} />}
                 </ViewerFrame>
               ) : directVideoUrl(s.videoUrl) ? (
                 <video
@@ -235,11 +235,17 @@ export function ViewerFrame({
   poster,
   label,
   activateLabel,
+  onActivate,
+  overlay,
   children,
 }: {
   poster?: string | undefined;
   label: string;
   activateLabel: string;
+  /** Gọi ngay trong lần bấm kích hoạt (cần cho việc phát âm thanh trên iPhone). */
+  onActivate?: () => void;
+  /** Nút phụ nằm trong khung khi trình xem đang mở (vẫn thấy ở chế độ toàn màn hình). */
+  overlay?: React.ReactNode;
   children: (onError: (m: string) => void) => React.ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -284,6 +290,7 @@ export function ViewerFrame({
     }
     setError(null);
     setActive(true);
+    onActivate?.();
   };
 
   return (
@@ -326,6 +333,7 @@ export function ViewerFrame({
           </button>
         </div>
       ) : null}
+      {active && !error && overlay ? <div className="absolute top-2 left-2 z-10">{overlay}</div> : null}
       {active ? (
         <button
           type="button"
@@ -389,6 +397,21 @@ function PanoramaTab({
   const tags = PANO_LED_TAGS.filter((t) => tagged.some((s) => s.tag === t.id));
   const currentRef = useRef(current);
   currentRef.current = current;
+  // Lời giới thiệu: phát khi khách bấm mở trình xem; đổi góc thì phát lời của góc mới (nếu có).
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioUrl = url(scene.publishedMedia.audio);
+  const [opened, setOpened] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const playNarration = useCallback(() => {
+    const a = audioRef.current;
+    if (!a || !a.getAttribute("src")) return;
+    a.currentTime = 0;
+    a.play().catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (opened) playNarration();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audioUrl]);
   // Hotspot chuyển cảnh: giữ màu LED nếu góc đích có ảnh thật cùng màu.
   const onSceneChange = useCallback(
     (id: string) => setCurrent(mapSceneForNavigation(tagged, currentRef.current, id)),
@@ -424,13 +447,41 @@ function PanoramaTab({
           url(scenes[0]!.publishedMedia.poster) ??
           (driveFileId(String(scenes[0]!.meta["linkUrl"] ?? "")) ? (sceneLink("panorama", scenes[0]!.meta, LIMITS.posterWidth) ?? undefined) : undefined)
         }
-        label="Kéo, vuốt hoặc chụm để xoay và phóng to"
+        label={audioUrl ? "Có lời giới thiệu bằng giọng nói · kéo, vuốt để xoay" : "Kéo, vuốt hoặc chụm để xoay và phóng to"}
         activateLabel="Xem cabin 360°"
+        onActivate={() => {
+          setOpened(true);
+          playNarration();
+        }}
+        overlay={
+          audioUrl ? (
+            <button
+              type="button"
+              onClick={() => (speaking ? audioRef.current?.pause() : playNarration())}
+              aria-label={speaking ? "Tắt lời giới thiệu" : "Nghe lời giới thiệu"}
+              className="flex h-9 items-center gap-1.5 rounded-full bg-background/80 px-3 text-xs font-medium text-foreground backdrop-blur"
+            >
+              {speaking ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+              {speaking ? "Tắt tiếng" : "Nghe giới thiệu"}
+            </button>
+          ) : null
+        }
       >
         {(onError) => (
           <PanoramaViewer scenes={data} currentId={current} onSceneChange={onSceneChange} onError={onError} />
         )}
       </ViewerFrame>
+      {audioUrl ? (
+        <audio
+          ref={audioRef}
+          src={audioUrl}
+          preload="none"
+          onPlay={() => setSpeaking(true)}
+          onPause={() => setSpeaking(false)}
+          onEnded={() => setSpeaking(false)}
+          className="hidden"
+        />
+      ) : null}
       {scenes.length > 1 ? (
         <div className="flex gap-1.5 overflow-x-auto" aria-label="Chọn góc nhìn">
           {scenes.map((s, i) => (

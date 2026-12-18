@@ -16,6 +16,8 @@ export type SceneMedia = {
   poster?: string;
   /** Ảnh "sau" cho so sánh trước/sau. */
   after?: string;
+  /** Lời giới thiệu bằng giọng nói của cảnh 360° (MP3/M4A), phát khi khách bấm xem. */
+  audio?: string;
 };
 
 export type PanoHotspot = {
@@ -90,7 +92,7 @@ export function isTaggedLed(name: string, extras: Record<string, unknown> | unde
   return /^led[_\-\s]/i.test(name);
 }
 
-export const MEDIA_KEYS = ["original", "display", "poster", "after"] as const;
+export const MEDIA_KEYS = ["original", "display", "poster", "after", "audio"] as const;
 
 export const LIMITS = {
   panoramaMaxBytes: 50 * 1024 * 1024,
@@ -100,6 +102,8 @@ export const LIMITS = {
   modelMaxBytes: 50 * 1024 * 1024,
   photoMaxBytes: 20 * 1024 * 1024,
   videoMaxBytes: 50 * 1024 * 1024,
+  audioMaxBytes: 5 * 1024 * 1024,
+  narrationMaxChars: 800,
   photoDisplayWidth: 1600,
   /** Bản nét chỉ tải khi khách bấm phóng to ảnh thực tế. */
   photoZoomWidth: 4096,
@@ -150,10 +154,40 @@ export function checkPhotoFile(file: { type: string; size: number }): Check {
   return { ok: true };
 }
 
+export function checkAudioFile(file: { name: string; type: string; size: number }): Check {
+  const ok = ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/aac"].includes(file.type) || /\.(mp3|m4a)$/i.test(file.name);
+  if (!ok) return { ok: false, error: "File giọng nói phải là MP3 hoặc M4A." };
+  if (file.size > LIMITS.audioMaxBytes) return { ok: false, error: "File giọng nói tối đa 5MB (khoảng 3–5 phút)." };
+  return { ok: true };
+}
+
+/**
+ * Bản nháp lời giới thiệu để admin sửa rồi thu âm: tên xe, số sản phẩm đã lắp, tên từng sản phẩm, màu LED trong ảnh.
+ */
+export function draftNarration(targetName: string, productNames: string[], ledTag?: string | null): string {
+  const names = [...new Set(productNames.map((n) => n.trim()).filter(Boolean))];
+  const led = PANO_LED_TAGS.find((t) => t.id === ledTag)?.label.replace(/\s*\(.*\)$/, "").toLowerCase();
+  const parts = [`Đây là nội thất ${targetName.trim() || "xe"} đã lắp đèn LED của SK Ambient Light.`];
+  if (names.length === 1) parts.push(`Xe lắp sản phẩm ${names[0]}.`);
+  else if (names.length > 1) parts.push(`Xe lắp ${names.length} sản phẩm, gồm: ${names.join(", ")}.`);
+  if (led) parts.push(led === "đa màu" ? "Trong ảnh, đèn đang ở chế độ đa màu." : `Trong ảnh, đèn đang để màu ${led}.`);
+  parts.push("Bạn kéo hoặc vuốt để xoay nhìn quanh cabin, chụm hai ngón để phóng to từng chi tiết.");
+  return parts.join(" ").slice(0, LIMITS.narrationMaxChars);
+}
+
 export function checkVideoFile(file: { type: string; size: number }): Check {
   if (file.type !== "video/mp4") return { ok: false, error: "Video tải lên phải là MP4." };
   if (file.size > LIMITS.videoMaxBytes) return { ok: false, error: "Video tối đa 50MB. Video dài hãy dán link YouTube." };
   return { ok: true };
+}
+
+/**
+ * Góc nhìn dọc (độ) của ảnh 360° theo dáng khung. Khung dọc (điện thoại cầm đứng, toàn màn hình)
+ * phải hẹp hơn, nếu không mép trên và dưới bị kéo giãn rất rõ.
+ */
+export function panoFovLimits(width: number, height: number): { initial: number; max: number; portrait: boolean } {
+  const portrait = height > width * 1.1;
+  return portrait ? { initial: 70, max: 80, portrait } : { initial: 95, max: 110, portrait };
 }
 
 /** Video MP4 tải lên được admin đánh dấu là video cầu 360° (khách kéo để xoay). */
@@ -211,11 +245,6 @@ export function driveImageUrl(id: string, width: number): string {
   return `https://lh3.googleusercontent.com/d/${id}=w${Math.round(width)}`;
 }
 
-/** Tệp gốc trên Drive (mô hình .glb, video .mp4), cho phép CORS. */
-export function driveDownloadUrl(id: string): string {
-  return `https://drive.usercontent.google.com/download?id=${id}&export=download`;
-}
-
 /** Chiều ngang ảnh 360° dùng cho mức hiển thị chính của một cảnh gắn link. */
 export function linkPanoWidth(meta: Record<string, unknown>): number {
   const measured = Number(meta["linkWidth"]) || LIMITS.panoramaDisplayWidth;
@@ -230,6 +259,9 @@ export function linkPanoWidth(meta: Record<string, unknown>): number {
 export function checkMediaLink(kind: LinkKind, input: string): { ok: true; url: string } | { ok: false; error: string } {
   const raw = input.trim();
   const drive = driveFileId(raw);
+  // Drive chỉ cho trang khác đọc ẢNH (qua bản thu nhỏ); tệp gốc như .glb bị chặn với trình duyệt.
+  if (drive && kind === "model")
+    return { ok: false, error: "Google Drive không cho đọc file .glb từ trang web. Hãy dùng link trỏ thẳng tới file .glb (ví dụ Cloudflare R2)." };
   if (drive) return { ok: true, url: `https://drive.google.com/file/d/${drive}/view` };
   let url: URL | null = null;
   try {
@@ -254,7 +286,6 @@ export function sceneLink(kind: SceneKind, meta: Record<string, unknown>, width?
   if (!check.ok) return null;
   const drive = driveFileId(check.url);
   if (!drive) return check.url;
-  if (kind === "model") return driveDownloadUrl(drive);
   return driveImageUrl(drive, width ?? (kind === "panorama" ? LIMITS.panoramaDisplayWidth : LIMITS.photoDisplayWidth));
 }
 

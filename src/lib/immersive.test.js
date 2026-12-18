@@ -191,20 +191,49 @@ describe("link Google Drive", () => {
     expect(driveFileId("https://example.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")).toBe(null);
     expect(driveFileId("https://drive.google.com/drive/folders/")).toBe(null);
   });
-  it("ảnh lấy bản thu nhỏ theo chiều ngang, mô hình lấy tệp gốc", async () => {
+  it("ảnh lấy bản thu nhỏ theo chiều ngang; mô hình không nhận link Drive", async () => {
     const { sceneLink, linkPanoWidth, checkMediaLink } = await import("./immersive");
     const meta = { linkUrl: share, linkWidth: 8192 };
     expect(checkMediaLink("panorama", share).ok).toBe(true);
     expect(sceneLink("panorama", meta)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096");
     expect(sceneLink("photo", meta)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w1600");
     expect(sceneLink("photo", meta, 4096)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096");
-    expect(sceneLink("model", meta)).toBe("https://drive.usercontent.google.com/download?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345&export=download");
+    expect(checkMediaLink("model", share).ok).toBe(false);
+    expect(sceneLink("model", meta)).toBe(null);
     expect(linkPanoWidth(meta)).toBe(4096);
     expect(linkPanoWidth({ linkUrl: "https://cdn.example.com/a.jpg", linkWidth: 6000 })).toBe(6000);
   });
-  it("video 360° trên Drive đọc tệp gốc; video thường trên Drive vẫn nhúng", async () => {
+  it("video trên Drive không phát trực tiếp được nên vẫn nhúng trình phát Drive", async () => {
     const { directVideoUrl } = await import("./video");
-    expect(directVideoUrl(share, true)).toBe("https://drive.usercontent.google.com/download?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345&export=download");
     expect(directVideoUrl(share)).toBe(null);
+  });
+});
+
+describe("panoFovLimits", () => {
+  it("khung dọc dùng góc nhìn hẹp hơn khung ngang", async () => {
+    const { panoFovLimits } = await import("./immersive");
+    expect(panoFovLimits(390, 844)).toEqual({ initial: 70, max: 80, portrait: true });
+    expect(panoFovLimits(844, 390)).toEqual({ initial: 95, max: 110, portrait: false });
+    expect(panoFovLimits(400, 300).portrait).toBe(false);
+    expect(panoFovLimits(400, 400).portrait).toBe(false);
+  });
+});
+
+describe("lời giới thiệu cảnh 360°", () => {
+  it("soạn nháp từ tên xe, sản phẩm và màu LED", async () => {
+    const { draftNarration } = await import("./immersive");
+    const text = draftNarration("MG5 2022-nay", ["LED taplo", "LED cửa", "LED taplo", " "], "red");
+    expect(text).toContain("nội thất MG5 2022-nay");
+    expect(text).toContain("Xe lắp 2 sản phẩm, gồm: LED taplo, LED cửa.");
+    expect(text).toContain("màu đỏ");
+    expect(draftNarration("MG5", ["Trần sao"], null)).toContain("Xe lắp sản phẩm Trần sao.");
+    expect(draftNarration("MG5", [], "purple")).toContain("màu tím");
+  });
+  it("file giọng nói: MP3/M4A, tối đa 5MB", async () => {
+    const { checkAudioFile } = await import("./immersive");
+    expect(checkAudioFile({ name: "a.mp3", type: "audio/mpeg", size: 300_000 }).ok).toBe(true);
+    expect(checkAudioFile({ name: "a.m4a", type: "", size: 300_000 }).ok).toBe(true);
+    expect(checkAudioFile({ name: "a.wav", type: "audio/wav", size: 300_000 }).ok).toBe(false);
+    expect(checkAudioFile({ name: "a.mp3", type: "audio/mpeg", size: 6 * 1024 * 1024 }).ok).toBe(false);
   });
 });

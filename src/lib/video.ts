@@ -1,5 +1,3 @@
-import { driveDownloadUrl, driveFileId } from "./immersive";
-
 /**
  * Chuẩn hoá link video do admin dán vào thành link nhúng (embed) hợp lệ cho iframe.
  * Hỗ trợ: mã nhúng <iframe ...>, YouTube (watch/shorts/youtu.be/live), Vimeo,
@@ -77,11 +75,8 @@ export function toEmbedUrl(input?: string | null): string | null {
  * Link trỏ thẳng tới file MP4 (lưu ở nền tảng khác như Cloudflare R2, Bunny…): phát bằng thẻ video
  * thay vì iframe. Chỉ nhận https để không bị trình duyệt chặn nội dung hỗn hợp.
  */
-export function directVideoUrl(input?: string | null, drive360 = false): string | null {
+export function directVideoUrl(input?: string | null): string | null {
   const raw = (input ?? "").trim();
-  // Video 360° để trên Google Drive: đọc thẳng tệp gốc để phát trong trình xem xoay được.
-  const id = drive360 ? driveFileId(raw) : null;
-  if (id) return driveDownloadUrl(id);
   if (!raw || /\s|</.test(raw)) return null;
   let url: URL;
   try {

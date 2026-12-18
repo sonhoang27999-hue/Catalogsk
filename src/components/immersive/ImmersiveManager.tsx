@@ -38,7 +38,9 @@ import {
   checkPanorama,
   checkPhotoFile,
   checkVideoFile,
+  checkAudioFile,
   checkMediaLink,
+  draftNarration,
   driveFileId,
   driveImageUrl,
   linkPanoWidth,
@@ -188,7 +190,7 @@ export default function ImmersiveManager({ open, onOpenChange, scope, targetName
                     </Button>
                   </div>
                   {editing === s.id && editingScene ? (
-                    <SceneEditor key={s.id} scene={editingScene} all={scenes} products={products} onSaved={refresh} />
+                    <SceneEditor key={s.id} scene={editingScene} all={scenes} products={products} targetName={targetName} onSaved={refresh} />
                   ) : null}
                 </div>
               );
@@ -313,11 +315,13 @@ function SceneEditor({
   scene,
   all,
   products,
+  targetName,
   onSaved,
 }: {
   scene: ImmersiveScene;
   all: ImmersiveScene[];
   products: { dbId: string; name: string }[];
+  targetName: string;
   onSaved: () => Promise<unknown>;
 }) {
   const [title, setTitle] = useState(scene.title);
@@ -332,6 +336,7 @@ function SceneEditor({
   const [presets, setPresets] = useState<LedScenePreset[]>(scene.led.presets);
   const [ledTag, setLedTag] = useState<string>(typeof scene.meta["ledTag"] === "string" ? (scene.meta["ledTag"] as string) : "");
   const [video360, setVideo360] = useState(isVideo360(scene.meta));
+  const [narration, setNarration] = useState(typeof scene.meta["narration"] === "string" ? (scene.meta["narration"] as string) : "");
   const linkKind: LinkKind | null = scene.kind === "panorama" || scene.kind === "photo" || scene.kind === "model" ? scene.kind : null;
   const [linkUrl, setLinkUrl] = useState(typeof scene.meta["linkUrl"] === "string" ? (scene.meta["linkUrl"] as string) : "");
   const savedLink = sceneLink(scene.kind, scene.meta);
@@ -361,7 +366,11 @@ function SceneEditor({
     try {
       const next: SceneMedia = { ...scene.draftMedia };
       let meta: Record<string, unknown> | undefined;
-      if (scene.kind === "panorama") {
+      if (role === "audio") {
+        const check = checkAudioFile(file);
+        if (!check.ok) throw new Error(check.error);
+        next.audio = await uploadDraft(scene.id, "audio", file, /\.m4a$/i.test(file.name) ? "m4a" : "mp3");
+      } else if (scene.kind === "panorama") {
         const size = await imageSize(file);
         const check = checkPanorama(file, size.width, size.height);
         if (!check.ok) throw new Error(check.error);
@@ -453,7 +462,7 @@ function SceneEditor({
         videoUrl: scene.kind === "video" ? videoUrl.trim() || null : scene.videoUrl,
         ...(scene.kind === "panorama" ? { hotspots: pano } : {}),
         ...(scene.kind === "model" ? { hotspots: modelHs, led: { materials: ledMaterials, colors: scene.led.colors, presets } } : {}),
-        ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ...linkMeta, ledTag: ledTag || null } } : {}),
+        ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ...linkMeta, ledTag: ledTag || null, narration: narration.trim() || null } } : {}),
         ...(scene.kind === "photo" || scene.kind === "model" ? { meta: { ...scene.meta, ...linkMeta } } : {}),
         ...(scene.kind === "video" ? { meta: { ...scene.meta, video360 } } : {}),
       });
@@ -497,11 +506,61 @@ function SceneEditor({
             <Input
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
-              placeholder={linkKind === "model" ? "Dán link Google Drive hoặc link file .glb" : "Dán link Google Drive hoặc link ảnh .jpg / .webp"}
+              placeholder={linkKind === "model" ? "Dán link trỏ thẳng tới file .glb (https://…)" : "Dán link Google Drive hoặc link ảnh .jpg / .webp"}
             />
             <p className="text-xs text-muted-foreground">
-              Khách xem tệp trực tiếp từ link này. Google Drive: đặt quyền “Bất kỳ ai có đường liên kết”.
+              Khách xem tệp trực tiếp từ link này.
+              {linkKind === "model" ? " Google Drive không dùng được cho file .glb; nơi lưu phải bật CORS." : " Google Drive: đặt quyền “Bất kỳ ai có đường liên kết”."}
               {linkKind === "panorama" ? " Ảnh phải đúng tỉ lệ 2:1." : ""} Bấm Lưu để kiểm tra link.
+            </p>
+          </div>
+        ) : null}
+        {scene.kind === "panorama" ? (
+          <div className="space-y-1.5 rounded-md border border-border p-2">
+            <p className="text-xs font-semibold">Lời giới thiệu bằng giọng nói (không bắt buộc)</p>
+            <Textarea
+              value={narration}
+              onChange={(e) => setNarration(e.target.value)}
+              placeholder="Đoạn văn giới thiệu để thu âm: xe lắp bộ sản phẩm gì, bao nhiêu chi tiết, màu đèn…"
+              rows={4}
+              maxLength={LIMITS.narrationMaxChars}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  if (narration.trim() && !window.confirm("Thay đoạn văn hiện tại bằng bản nháp mới?")) return;
+                  const names = productId ? products.filter((p) => p.dbId === productId).map((p) => p.name) : products.map((p) => p.name);
+                  setNarration(draftNarration(targetName, names, ledTag));
+                }}
+              >
+                Soạn nháp từ danh sách sản phẩm
+              </Button>
+              {scene.draftMedia.audio ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!uploading}
+                  onClick={() => {
+                    const next = { ...scene.draftMedia };
+                    delete next.audio;
+                    void saveMedia(next).then(() => toast.success("Đã gỡ file giọng nói khỏi bản nháp.")).catch((e) => toast.error(errMsg(e)));
+                  }}
+                >
+                  Gỡ file giọng nói
+                </Button>
+              ) : null}
+            </div>
+            <FilePick
+              label={uploading === "audio" ? "Đang tải…" : `Tải file giọng nói (MP3/M4A, ≤ 5MB)${scene.draftMedia.audio ? " ✓" : ""}`}
+              accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a"
+              disabled={!!uploading}
+              onFile={(f) => upload("audio", f)}
+            />
+            {url(scene.draftMedia.audio) ? <audio controls preload="none" src={url(scene.draftMedia.audio)} className="h-9 w-full" /> : null}
+            <p className="text-xs text-muted-foreground">
+              Khách nghe khi bấm “Xem cabin 360°”. Đoạn văn chỉ để bạn soạn và thu âm, khách không thấy. Sau khi tải file, bấm “Xuất bản” lại để khách nghe được.
             </p>
           </div>
         ) : null}
@@ -517,8 +576,8 @@ function SceneEditor({
             <label className="flex items-start gap-2 text-xs">
               <input type="checkbox" className="mt-0.5" checked={video360} onChange={(e) => setVideo360(e.target.checked)} />
               <span>
-                Video 360° — khách kéo để xoay nhìn quanh. Áp dụng cho link Google Drive hoặc link trỏ thẳng tới file .mp4
-                (xuất dạng “360 Video” tỉ lệ 2:1, nên 3840×1920, H.264). Link YouTube tự xoay theo YouTube. Bấm Lưu sau khi đánh dấu.
+                Video 360° — khách kéo để xoay nhìn quanh. Chỉ áp dụng cho link trỏ thẳng tới file .mp4 (không phải Google Drive)
+                (xuất dạng “360 Video” tỉ lệ 2:1, nên 3840×1920, H.264). Video 360° để trên YouTube thì dán link YouTube, không cần đánh dấu. Bấm Lưu sau khi đánh dấu.
               </span>
             </label>
           </>
