@@ -128,3 +128,25 @@ describe("photoZoomWidth", () => {
     expect(photoZoomWidth(8064)).toBe(4096);
   });
 });
+
+describe("video 360°", () => {
+  it("chỉ meta.video360 === true mới là video 360°", async () => {
+    const { isVideo360 } = await import("./immersive");
+    expect(isVideo360({ video360: true })).toBe(true);
+    expect(isVideo360({ video360: "true" })).toBe(false);
+    expect(isVideo360({})).toBe(false);
+  });
+  it("góc nhìn bị chặn trong 30–100 độ", async () => {
+    const { clampVideoFov } = await import("./immersive");
+    expect(clampVideoFov(10)).toBe(30);
+    expect(clampVideoFov(75)).toBe(75);
+    expect(clampVideoFov(500)).toBe(100);
+    expect(clampVideoFov(NaN)).toBe(75);
+  });
+  it("kéo ngang quay vòng 0–360, kéo dọc bị chặn ±85", async () => {
+    const { dragToLook } = await import("./immersive");
+    expect(dragToLook({ lon: 0, lat: 0 }, 100, 0, 75, 750)).toEqual({ lon: 350, lat: 0 });
+    expect(dragToLook({ lon: 350, lat: 0 }, -200, 0, 75, 750).lon).toBeCloseTo(10);
+    expect(dragToLook({ lon: 0, lat: 80 }, 0, 500, 75, 750).lat).toBe(85);
+  });
+});

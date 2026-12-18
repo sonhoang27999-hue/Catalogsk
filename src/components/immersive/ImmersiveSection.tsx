@@ -17,7 +17,7 @@ import {
   type ImmersiveScene,
   type ImmersiveScope,
 } from "@/data/immersive.api";
-import { sceneHasMedia, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
+import { isVideo360, sceneHasMedia, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
 import { hasWebGL } from "@/lib/webgl";
 import { LazyEmbed } from "@/components/LazyEmbed";
 import { isVerticalUrl, toEmbedUrl } from "@/lib/video";
@@ -26,6 +26,7 @@ import { PhotoZoom } from "./PhotoZoom";
 
 const PanoramaViewer = lazy(() => import("./PanoramaViewer"));
 const ModelViewer = lazy(() => import("./ModelViewer"));
+const Video360Viewer = lazy(() => import("./Video360Viewer"));
 const ImmersiveManager = lazy(() => import("./ImmersiveManager"));
 
 type Tab = "panorama" | "model" | "media" | "compare";
@@ -157,6 +158,14 @@ function ImmersiveStage({
                   zoomSrc={url(s.publishedMedia.original)}
                   alt={s.title || "Ảnh lắp đặt thực tế"}
                 />
+              ) : s.publishedMedia.original && isVideo360(s.meta) ? (
+                <ViewerFrame
+                  poster={url(s.publishedMedia.poster)}
+                  label="Kéo hoặc vuốt để xoay nhìn quanh"
+                  activateLabel="Xem video 360°"
+                >
+                  {(onError) => <Video360Viewer url={url(s.publishedMedia.original) ?? ""} onError={onError} />}
+                </ViewerFrame>
               ) : s.publishedMedia.original ? (
                 <video
                   controls

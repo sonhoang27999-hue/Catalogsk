@@ -156,6 +156,32 @@ export function checkVideoFile(file: { type: string; size: number }): Check {
   return { ok: true };
 }
 
+/** Video MP4 tải lên được admin đánh dấu là video cầu 360° (khách kéo để xoay). */
+export function isVideo360(meta: Record<string, unknown>): boolean {
+  return meta["video360"] === true;
+}
+
+/** Góc nhìn (độ) của trình xem video 360°: nhỏ = phóng to. */
+export function clampVideoFov(fov: number): number {
+  return clamp(Number.isFinite(fov) ? fov : 75, 30, 100);
+}
+
+/**
+ * Kéo `dx`,`dy` pixel → hướng nhìn mới (độ). Kéo sang phải thì cảnh trôi theo tay;
+ * tốc độ theo góc nhìn hiện tại để lúc phóng to không bị trượt quá nhanh.
+ */
+export function dragToLook(
+  look: { lon: number; lat: number },
+  dx: number,
+  dy: number,
+  fov: number,
+  viewportHeight: number,
+): { lon: number; lat: number } {
+  const perPx = fov / Math.max(1, viewportHeight);
+  const lon = (((look.lon - dx * perPx) % 360) + 360) % 360;
+  return { lon, lat: clamp(look.lat + dy * perPx, -85, 85) };
+}
+
 /** Một cảnh có đủ dữ liệu để khách xem hay không — thiếu thì không hiển thị. */
 export function sceneHasMedia(kind: SceneKind, media: SceneMedia, videoUrl?: string | null): boolean {
   switch (kind) {

@@ -38,6 +38,7 @@ import {
   checkPanorama,
   checkPhotoFile,
   checkVideoFile,
+  isVideo360,
   photoZoomWidth,
   sceneHasMedia,
   sceneActions,
@@ -322,6 +323,7 @@ function SceneEditor({
   const [tagged, setTagged] = useState<string[]>([]);
   const [presets, setPresets] = useState<LedScenePreset[]>(scene.led.presets);
   const [ledTag, setLedTag] = useState<string>(typeof scene.meta["ledTag"] === "string" ? (scene.meta["ledTag"] as string) : "");
+  const [video360, setVideo360] = useState(isVideo360(scene.meta));
   const [placing, setPlacing] = useState(false);
   const [uploading, setUploading] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -418,6 +420,7 @@ function SceneEditor({
         ...(scene.kind === "panorama" ? { hotspots: pano } : {}),
         ...(scene.kind === "model" ? { hotspots: modelHs, led: { materials: ledMaterials, colors: scene.led.colors, presets } } : {}),
         ...(scene.kind === "panorama" ? { meta: { ...scene.meta, ledTag: ledTag || null } } : {}),
+        ...(scene.kind === "video" ? { meta: { ...scene.meta, video360 } } : {}),
       });
       await onSaved();
       toast.success(scene.status === "published" ? "Đã lưu — khách thấy thay đổi ngay." : "Đã lưu bản nháp.");
@@ -476,6 +479,13 @@ function SceneEditor({
             <Input value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="Link YouTube / TikTok / Facebook / Drive" />
             <FilePick label={uploading === "original" ? "Đang tải…" : "Hoặc tải video MP4 (≤ 50MB)"} accept="video/mp4" disabled={!!uploading} onFile={(f) => upload("original", f)} />
             <FilePick label="Ảnh poster (không bắt buộc)" accept="image/*" disabled={!!uploading} onFile={(f) => upload("poster", f)} />
+            <label className="flex items-start gap-2 text-xs">
+              <input type="checkbox" className="mt-0.5" checked={video360} onChange={(e) => setVideo360(e.target.checked)} />
+              <span>
+                Video 360° — khách kéo để xoay nhìn quanh. Chỉ áp dụng cho file MP4 tải lên, xuất dạng “360 Video” tỉ lệ 2:1
+                (nên 3840×1920, H.264). Bấm Lưu sau khi đánh dấu.
+              </span>
+            </label>
           </>
         ) : null}
         {scene.meta["width"] ? (

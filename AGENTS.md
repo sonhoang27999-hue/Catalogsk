@@ -31,3 +31,4 @@
 - Vercel/`VITE_IMMERSIVE_DEMO=off` builds delete `demo/` from build output via a Vite closeBundle plugin, so demo assets never ship to production.
 - Route files must not share non-exported helpers between loader and component; put shared queryOptions in src/data/* (TanStack route splitting breaks otherwise).
 - Real photos keep the 1600px display copy for the page and add a ≤4096px `original` zoom copy that PhotoZoom loads only when the lightbox opens; it reuses useImageGestures so zoom gestures match product images.
+- Uploaded MP4s flagged `meta.video360` play in the lazy Video360Viewer (three.js inverted sphere + VideoTexture, muted autoplay, pauses off-screen); unflagged videos and link embeds keep the plain player.

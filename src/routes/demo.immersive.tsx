@@ -15,6 +15,7 @@ import type { LedPreset, ModelHotspot } from "@/lib/immersive";
 
 const PanoramaViewer = lazy(() => import("@/components/immersive/PanoramaViewer"));
 const ModelViewer = lazy(() => import("@/components/immersive/ModelViewer"));
+const Video360Viewer = lazy(() => import("@/components/immersive/Video360Viewer"));
 
 const BASE = "/demo/immersive/";
 const DEMO_OFF = import.meta.env["VITE_IMMERSIVE_DEMO"] === "off";
@@ -62,6 +63,7 @@ const MODEL_HOTSPOTS: ModelHotspot[] = [
 const FILES = [
   ["demo-suv-cabin-360.jpg", "Ảnh 360° 4096×2048 (2:1, mô phỏng 3D)"],
   ["demo-suv-cabin-360-preview.jpg", "Ảnh 360° xem trước 1024×512"],
+  ["demo-suv-cabin-360.mp4", "Video 360° 2048×1024 (đổi màu dần, tạo từ ảnh 360° mẫu)"],
   ["demo-suv-poster.jpg", "Poster"],
   ["demo-suv-before.jpg", "Ảnh TRƯỚC (cùng góc)"],
   ["demo-suv-after.jpg", "Ảnh SAU – LED tím (cùng góc)"],
@@ -133,6 +135,17 @@ function DemoPage() {
       <section className="space-y-2">
         <h2 className="font-semibold">4. Ảnh thực tế + phóng to</h2>
         <PhotoZoom src={BASE + "demo-suv-cabin-360-preview.jpg"} zoomSrc={BASE + "demo-suv-cabin-360.jpg"} alt="DEMO – ảnh thực tế" />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">5. Video 360° (kéo để xoay)</h2>
+        <ViewerFrame poster={BASE + "demo-suv-poster.jpg"} label="DEMO video 360°" activateLabel="Xem video 360°">
+          {(onError) => (
+            <Suspense fallback={null}>
+              <Video360Viewer url={BASE + "demo-suv-cabin-360.mp4"} onError={onError} />
+            </Suspense>
+          )}
+        </ViewerFrame>
       </section>
 
       <section className="space-y-2">
