@@ -351,7 +351,6 @@ export function AddProductDialog({
         name: form.name.trim().slice(0, 160) || "Sản phẩm",
         description: form.description.trim().slice(0, 2000) || null,
         image_url: form.imageUrl.trim() || null,
-        video_url: form.videoUrl.trim() || null,
         detail_url: form.detailUrl.trim() || null,
         price: num(form.price),
         sale_price: form.salePrice.trim() ? num(form.salePrice) : null,
@@ -413,15 +412,6 @@ export function AddProductDialog({
               placeholder="https://res.cloudinary.com/..."
             />
             <ImageUrlPreview url={form.imageUrl} />
-          </Field>
-          <Field label="Link video TikTok / YouTube (hoặc mã nhúng)">
-            <Input
-              value={form.videoUrl}
-              maxLength={600}
-              onChange={(e) => set("videoUrl")(e.target.value)}
-              placeholder="https://www.tiktok.com/... hoặc https://youtube.com/..."
-            />
-            <VideoUrlPreview url={form.videoUrl} />
           </Field>
           <Field label="Link ảnh/video chi tiết lắp lên xe">
             <Input

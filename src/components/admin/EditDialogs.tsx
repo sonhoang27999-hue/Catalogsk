@@ -20,7 +20,6 @@ import { checkProduct, confirmWarnings } from "@/lib/productChecks";
 import { saveDealerPrice, saveRow } from "@/data/admin.api";
 import { useRefreshCatalog } from "@/hooks/useRefreshCatalog";
 import { ImageUrlPreview } from "./ImageUrlPreview";
-import { VideoUrlPreview } from "./VideoUrlPreview";
 import { Field } from "./AddTile";
 
 export type EditKind = "category" | "series" | "model" | "node" | "product";
@@ -105,7 +104,6 @@ export function EditButton({
 
           description: (form.description ?? "").trim().slice(0, 2000) || null,
           image_url: image,
-          video_url: (form.videoUrl ?? "").trim() || null,
           detail_url: (form.detailUrl ?? "").trim() || null,
           price: num(String(form.price ?? 0)),
           sale_price: String(form.salePrice ?? "").trim() ? num(String(form.salePrice)) : null,
@@ -210,15 +208,6 @@ export function EditButton({
 
             {kind === "product" ? (
               <>
-                <Field label="Link video TikTok / YouTube (hoặc mã nhúng)">
-                  <Input
-                    value={form.videoUrl ?? ""}
-                    maxLength={600}
-                    placeholder="https://www.tiktok.com/... hoặc https://youtube.com/..."
-                    onChange={(e) => set("videoUrl")(e.target.value)}
-                  />
-                  <VideoUrlPreview url={form.videoUrl ?? ""} />
-                </Field>
                 <Field label="Link ảnh/video chi tiết lắp lên xe">
                   <Input
                     value={form.detailUrl ?? ""}

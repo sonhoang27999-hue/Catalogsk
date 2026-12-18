@@ -17,8 +17,6 @@ import { CutProductButton, PasteBar } from "@/components/admin/CutPaste";
 
 import { useAdmin } from "@/hooks/useAdmin";
 import { useDealerPrices } from "@/hooks/useDealerPrices";
-import { toEmbedUrl } from "@/lib/video";
-import { LazyEmbed } from "@/components/LazyEmbed";
 import { SmartImage } from "@/components/SmartImage";
 import { ProductActions } from "@/components/catalog/WorkflowProvider";
 import { ProductMedia } from "@/components/catalog/ProductMedia";
@@ -167,13 +165,6 @@ function NodeLevelContent({
                 >
                   {DETAIL_LINK_LABEL}
                 </a>
-              ) : null}
-              {toEmbedUrl(p.videoUrl) ? (
-                <LazyEmbed
-                  src={toEmbedUrl(p.videoUrl) ?? ""}
-                  title={`Video ${p.name}`}
-                  className="border-t border-border"
-                />
               ) : null}
               <div className="px-3 py-3">
                 <ProductPrice

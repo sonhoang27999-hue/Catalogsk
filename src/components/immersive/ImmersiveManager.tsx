@@ -128,10 +128,9 @@ export default function ImmersiveManager({ open, onOpenChange, scope, targetName
           </DialogDescription>
         </DialogHeader>
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="list">Danh sách</TabsTrigger>
             <TabsTrigger value="add">Thêm mới</TabsTrigger>
-            <TabsTrigger value="guide">Hướng dẫn chụp</TabsTrigger>
           </TabsList>
 
           <TabsContent value="list" className="space-y-2 pt-2">
@@ -212,9 +211,6 @@ export default function ImmersiveManager({ open, onOpenChange, scope, targetName
             />
           </TabsContent>
 
-          <TabsContent value="guide" className="pt-2">
-            <CaptureGuide />
-          </TabsContent>
         </Tabs>
       </DialogContent>
     </Dialog>
@@ -753,29 +749,6 @@ function SceneEditor({
           Tiêu đề, link, điểm và vùng LED áp dụng ngay cho khách sau khi bấm Lưu.
         </p>
       ) : null}
-    </div>
-  );
-}
-
-function CaptureGuide() {
-  return (
-    <div className="space-y-3 text-sm leading-relaxed">
-      <div className="rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs">
-        Ảnh chụp bằng chế độ <b>Toàn cảnh / Pano</b> của iPhone hoặc Android <b>KHÔNG dùng được</b>: đó chỉ là ảnh dải ngang,
-        thiếu trần và sàn. Hệ thống sẽ từ chối ảnh không đúng tỉ lệ 2:1.
-      </div>
-      <ol className="list-decimal space-y-2 pl-5">
-        <li><b>Chuẩn bị:</b> xe đỗ nơi ánh sáng đều; bật LED nội thất đúng màu cần giới thiệu; đóng cửa, dọn đồ trong xe.</li>
-        <li><b>Ứng dụng chụp ảnh cầu:</b> dùng app chụp 360° nhiều hàng (ví dụ Teleport, Panorama 360, PanoraMax hoặc chế độ Photo Sphere nếu máy có). App sẽ hướng dẫn chụp nhiều vòng: ngang tầm mắt, chếch lên trần, chếch xuống sàn.</li>
-        <li><b>Vị trí:</b> đặt điện thoại ở giữa khoang (giữa 2 ghế trước, ngang tầm tựa đầu). Xoay quanh chính ống kính, không xoay quanh người. Dùng chân máy mini/gậy nếu có.</li>
-        <li><b>Mỗi góc cabin là một ảnh</b>: ví dụ "Ghế lái", "Hàng ghế sau", "Cốp". Sau đó dùng "Thêm điểm" để nối các góc với nhau.</li>
-        <li><b>Ghép ảnh (stitching):</b> để app tự ghép, hoặc ghép bằng phần mềm ngoài (PTGui, Hugin). Sửa đường nối lỗi trước khi xuất.</li>
-        <li><b>Xuất file:</b> JPEG hoặc WebP, <b>tỉ lệ đúng 2:1</b> (ví dụ 8192×4096 hoặc 6000×3000), tối thiểu 4096×2048, dưới 50MB.</li>
-        <li><b>Đưa lên catalog:</b> tải ảnh lên nơi lưu trữ ngoài (ví dụ Cloudflare R2) → Thêm mới → Ảnh 360° → Tạo bản nháp → dán link ảnh → Lưu. Kiểm tra bằng "Xem trước" rồi bấm "Xuất bản".</li>
-      </ol>
-      <p className="text-xs text-muted-foreground">
-        Mô hình 3D: chỉ dùng file .glb do đơn vị dựng hình cung cấp. Muốn khách đổi màu LED, file phải có material riêng cho dải LED (đặt tên rõ ràng, ví dụ LED_Door).
-      </p>
     </div>
   );
 }

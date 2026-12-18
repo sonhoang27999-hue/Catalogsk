@@ -124,14 +124,6 @@ function SeriesPage() {
                   <ExternalLink className="size-3.5 shrink-0" />
                 </a>
               ) : null}
-              {toEmbedUrl(p.videoUrl) ? (
-                <LazyEmbed
-                  src={toEmbedUrl(p.videoUrl) ?? ""}
-                  title={`Video ${p.name}`}
-                  vertical={isVerticalUrl(p.videoUrl)}
-                  className="border-t border-border"
-                />
-              ) : null}
               <div className="px-3 py-3">
                 <ProductPrice
                   price={p.price}
