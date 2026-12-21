@@ -8,6 +8,8 @@ import { useAdmin } from "@/hooks/useAdmin";
 type Props = {
   price: number;
   salePrice?: number | null | undefined;
+  /** Giá khuyến mãi đã gồm VAT lấy nguyên văn từ bảng giá (install_price). */
+  salePriceVat?: number | null | undefined;
   dealerPrice?: number | null | undefined;
   /** Giá nhập đã gồm VAT nhập từ file Excel. */
   dealerPriceVat?: number | null | undefined;
@@ -17,6 +19,7 @@ type Props = {
 export function ProductPrice({
   price,
   salePrice,
+  salePriceVat,
   dealerPrice,
   dealerPriceVat,
   canViewDealerPrice,
@@ -61,7 +64,7 @@ export function ProductPrice({
               đã gồm VAT
             </p>
             <p className="mt-0.5 text-2xl leading-tight font-extrabold tabular-nums text-foreground">
-              {formatPrice(salePriceWithVat(salePrice))}
+              {formatPrice(salePriceWithVat(salePrice, salePriceVat))}
             </p>
           </div>
         ) : null}

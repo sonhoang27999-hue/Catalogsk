@@ -20,7 +20,7 @@ export function SafeProductCard({product,children}: {product:Product;children?:R
           <p className="text-3xl font-extrabold">{listed ? formatPrice(sale ? (product.salePrice ?? product.price) : product.price) : CONTACT_PRICE_LABEL}</p>
           {sale ? <p className="text-sm text-muted-foreground line-through">{formatPrice(product.price)}</p> : null}
         </div>
-        {sale ? <div className="shrink-0 text-right"><p className="text-xs text-muted-foreground">Giá khuyến mãi<br />đã gồm VAT</p><p className="text-2xl font-extrabold">{formatPrice(salePriceWithVat(product.salePrice ?? product.price))}</p></div> : null}
+        {sale ? <div className="shrink-0 text-right"><p className="text-xs text-muted-foreground">Giá khuyến mãi<br />đã gồm VAT</p><p className="text-2xl font-extrabold">{formatPrice(salePriceWithVat(product.salePrice ?? product.price, product.installPrice))}</p></div> : null}
       </div>
     </div>
   </article></div>;

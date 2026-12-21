@@ -11,9 +11,15 @@ export const formatPrice = (value: number) =>
 /** Thuế VAT áp cho giá khuyến mãi (giá khuyến mãi lưu trong DB là giá chưa VAT). */
 export const SALE_VAT_RATE = 0.08;
 
-/** Giá khuyến mãi đã gồm VAT 8%, làm tròn đến 100.000 đồng. */
-export const salePriceWithVat = (salePrice: number) =>
-  Math.round((salePrice * (1 + SALE_VAT_RATE)) / 100000) * 100000;
+/**
+ * Giá khuyến mãi đã gồm VAT. Ưu tiên giá lấy nguyên văn từ bảng giá Excel
+ * (cột "Giá lắp đặt khuyến mãi đã gồm VAT", lưu ở install_price), không làm tròn.
+ * Chỉ khi sản phẩm chưa có số đó mới tạm tính = giá chưa VAT × 1,08, làm tròn 100.000 đồng.
+ */
+export const salePriceWithVat = (salePrice: number, exactWithVat?: number | null) =>
+  exactWithVat != null && exactWithVat > 0
+    ? exactWithVat
+    : Math.round((salePrice * (1 + SALE_VAT_RATE)) / 100000) * 100000;
 
 /** Chữ hiện thay giá khi sản phẩm chưa niêm yết giá (giá = 0). */
 export const CONTACT_PRICE_LABEL = "Liên hệ";

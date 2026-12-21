@@ -125,6 +125,7 @@ function SeriesPage() {
                 <ProductPrice
                   price={p.price}
                   salePrice={p.salePrice}
+                  salePriceVat={p.installPrice}
                   dealerPrice={dealerPrices[p.dbId] ?? p.dealerPrice}
                   dealerPriceVat={dealerPricesVat[p.dbId] ?? null}
                   canViewDealerPrice={canViewDealerPrice}
