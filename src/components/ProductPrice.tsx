@@ -2,7 +2,7 @@
  * Khối hiển thị giá sản phẩm: giá niêm yết, giá khuyến mãi và giá nhập.
  * Giá nhập chỉ hiển thị với tài khoản được cấp quyền xem giá.
  */
-import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice } from "@/data/catalog.repository";
+import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat } from "@/data/catalog.repository";
 import { useAdmin } from "@/hooks/useAdmin";
 
 type Props = {
@@ -31,7 +31,7 @@ export function ProductPrice({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              {onSale ? "Giá khuyến mãi" : listed ? "Giá niêm yết" : "Giá bán"}
+              {onSale ? "Giá khuyến mãi chưa VAT" : listed ? "Giá niêm yết" : "Giá bán"}
             </p>
             {onSale ? (
               <span className="sk-discount rounded-md px-2 py-0.5 text-xs font-extrabold text-primary-foreground">
@@ -53,6 +53,18 @@ export function ProductPrice({
           ) : null}
         </div>
 
+        {onSale ? (
+          <div className="shrink-0 text-right">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Giá khuyến mãi
+              <br />
+              đã gồm VAT
+            </p>
+            <p className="mt-0.5 text-2xl leading-tight font-extrabold tabular-nums text-foreground">
+              {formatPrice(salePriceWithVat(salePrice))}
+            </p>
+          </div>
+        ) : null}
       </div>
 
       {canViewDealerPrice && (dealerPrice != null || dealerPriceVat != null) ? (

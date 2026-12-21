@@ -8,6 +8,13 @@ import type { Category } from "./catalog";
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value);
 
+/** Thuế VAT áp cho giá khuyến mãi (giá khuyến mãi lưu trong DB là giá chưa VAT). */
+export const SALE_VAT_RATE = 0.08;
+
+/** Giá khuyến mãi đã gồm VAT 8%, làm tròn đến 100.000 đồng. */
+export const salePriceWithVat = (salePrice: number) =>
+  Math.round((salePrice * (1 + SALE_VAT_RATE)) / 100000) * 100000;
+
 /** Chữ hiện thay giá khi sản phẩm chưa niêm yết giá (giá = 0). */
 export const CONTACT_PRICE_LABEL = "Liên hệ";
 

@@ -225,7 +225,7 @@ export function EditButton({
                       onChange={(e) => set("price")(e.target.value)}
                     />
                   </Field>
-                  <Field label="Giá khuyến mãi">
+                  <Field label="Giá khuyến mãi chưa VAT">
                     <Input
                       value={String(form.salePrice ?? "")}
                       inputMode="numeric"

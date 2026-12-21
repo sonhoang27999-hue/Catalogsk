@@ -1,6 +1,6 @@
 import type { Product } from '@/data/catalog';
 import { ProductMedia } from './ProductMedia';
-import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice } from '@/data/catalog.repository';
+import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat } from '@/data/catalog.repository';
 import { safeWebLink } from '@/lib/productChecks';
 import { withCatalogSource } from '@/lib/catalogSource';
 import { DETAIL_LINK_LABEL } from '@/lib/catalogCopy';
@@ -14,9 +14,14 @@ export function SafeProductCard({product,children}: {product:Product;children?:R
     <ProductMedia src={product.image} name={product.name} price={product.price} salePrice={product.salePrice} />
     {product.detailUrl && safeWebLink(product.detailUrl) ? <a href={withCatalogSource(product.detailUrl)} target="_blank" rel="noopener noreferrer" className="block px-3 py-3 text-center text-sm text-gold">{DETAIL_LINK_LABEL}</a> : null}
     <div className="px-3 py-3">
-      <div className="flex flex-wrap items-center gap-2"><p className="text-xs text-muted-foreground">{sale ? 'Giá khuyến mãi' : listed ? 'Giá niêm yết' : 'Giá bán'}</p>{sale ? <span className="sk-discount rounded-md px-2 py-0.5 text-xs font-extrabold text-primary-foreground">-{discount}%</span> : null}</div>
-      <p className="text-3xl font-extrabold">{listed ? formatPrice(sale ? (product.salePrice ?? product.price) : product.price) : CONTACT_PRICE_LABEL}</p>
-      {sale ? <p className="text-sm text-muted-foreground line-through">{formatPrice(product.price)}</p> : null}
+      <div className="flex flex-wrap items-center gap-2"><p className="text-xs text-muted-foreground">{sale ? 'Giá khuyến mãi chưa VAT' : listed ? 'Giá niêm yết' : 'Giá bán'}</p>{sale ? <span className="sk-discount rounded-md px-2 py-0.5 text-xs font-extrabold text-primary-foreground">-{discount}%</span> : null}</div>
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-3xl font-extrabold">{listed ? formatPrice(sale ? (product.salePrice ?? product.price) : product.price) : CONTACT_PRICE_LABEL}</p>
+          {sale ? <p className="text-sm text-muted-foreground line-through">{formatPrice(product.price)}</p> : null}
+        </div>
+        {sale ? <div className="shrink-0 text-right"><p className="text-xs text-muted-foreground">Giá khuyến mãi<br />đã gồm VAT</p><p className="text-2xl font-extrabold">{formatPrice(salePriceWithVat(product.salePrice ?? product.price))}</p></div> : null}
+      </div>
     </div>
   </article></div>;
 }
