@@ -18,7 +18,7 @@ type Props = { src: string | null | undefined; alt: string; children: ReactNode 
 
 function ZoomSurface({ src, alt, showOriginal, onDismiss }: { src: Props['src']; alt: string; showOriginal: boolean; onDismiss: () => void }) {
   const { viewportRef, mediaRef } = useImageGestures(onDismiss);
-  return <div ref={viewportRef} className="max-h-[80vh] overflow-auto overscroll-contain">
+  return <div ref={viewportRef} className="sk-no-save max-h-[80vh] overflow-auto overscroll-contain" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
     <div ref={mediaRef} className="sk-zoom-media" data-zoomed="false">
       <SmartImage src={src} alt={alt} size={showOriginal ? 'original' : 'detail'} eager fallbackContent={<ProductPlaceholder />} className="block h-auto w-full object-contain" />
     </div>

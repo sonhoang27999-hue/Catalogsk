@@ -18,7 +18,11 @@ export function ProductMedia({
 }) {
   const missing = !src?.trim() || src === IMG.car;
   return (
-    <div className="sk-product-media relative overflow-hidden">
+    <div
+      className="sk-product-media sk-no-save relative overflow-hidden"
+      onContextMenu={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
+    >
       {missing ? (
         <ProductPlaceholder />
       ) : (

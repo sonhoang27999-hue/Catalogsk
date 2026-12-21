@@ -496,6 +496,18 @@
 .sk-product-photo {
   transition: transform 600ms ease;
 }
+/* Hạn chế lưu ảnh: không kéo thả, không chọn, không menu "Lưu ảnh" khi nhấn giữ trên điện thoại. */
+.sk-no-save img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+@media print {
+  .sk-no-save {
+    display: none !important;
+  }
+}
 .sk-product-media:has(.sk-product-photo[data-loaded="false"]) {
   min-height: 9rem;
 }
