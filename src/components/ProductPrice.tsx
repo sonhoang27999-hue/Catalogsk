@@ -3,6 +3,7 @@
  * Giá nhập chỉ hiển thị với tài khoản được cấp quyền xem giá.
  */
 import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat } from "@/data/catalog.repository";
+import { dealerPriceLines, NO_DEALER_PRICE } from "@/lib/dealerPriceLines";
 import { useAdmin } from "@/hooks/useAdmin";
 
 type Props = {
@@ -27,6 +28,8 @@ export function ProductPrice({
   const { priceMode: mode } = useAdmin();
   const listed = hasListedPrice(price);
   const onSale = listed && salePrice != null && salePrice > 0 && salePrice < price;
+
+  const dealerLines = dealerPriceLines(canViewDealerPrice, mode, dealerPrice, dealerPriceVat);
 
   return (
     <div className="sk-price-panel @container">
@@ -70,28 +73,18 @@ export function ProductPrice({
         ) : null}
       </div>
 
-      {canViewDealerPrice && (dealerPrice != null || dealerPriceVat != null) ? (
-        <div className="mt-2 border-t border-border pt-2">
-          {mode !== "incl" ? (
-            <div className="flex items-baseline justify-between gap-2">
+      {dealerLines.length ? (
+        <div className="mt-2 space-y-1 border-t border-border pt-2">
+          {dealerLines.map((line) => (
+            <div key={line.label} className="flex items-baseline justify-between gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                GIÁ NHẬP CHƯA GỒM VAT
+                {line.label}
               </span>
               <span className="text-base font-bold tabular-nums text-success">
-                {dealerPrice != null ? formatPrice(dealerPrice) : "Chưa có giá"}
+                {line.price != null ? formatPrice(line.price) : NO_DEALER_PRICE}
               </span>
             </div>
-          ) : null}
-          {mode !== "excl" ? (
-            <div className="mt-1 flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                GIÁ NHẬP ĐÃ GỒM VAT
-              </span>
-              <span className="text-base font-bold tabular-nums text-success">
-                {dealerPriceVat != null ? formatPrice(dealerPriceVat) : "Chưa có giá"}
-              </span>
-            </div>
-          ) : null}
+          ))}
         </div>
       ) : null}
     </div>

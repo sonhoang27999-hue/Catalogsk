@@ -2,13 +2,12 @@ import type { CSSProperties } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { HeaderMenu } from "./HeaderMenu";
-import { ScreenshotButton } from "./ScreenshotButton";
+import { ScreenshotButton, type CaptureProduct } from "./ScreenshotButton";
 import { Button } from "@/components/ui/button";
-import type { SheetProduct } from "@/lib/productSheet";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
 /** `captureProducts`: sản phẩm của trang; có sản phẩm thì hiện nút chụp cả trang. */
-export function PageHeader({ title, captureProducts = [] }: { title: string; captureProducts?: SheetProduct[] }) {
+export function PageHeader({ title, captureProducts = [] }: { title: string; captureProducts?: CaptureProduct[] }) {
   const router = useRouter();
   const { ref, hidden } = useHideOnScroll<HTMLElement>();
 

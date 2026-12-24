@@ -15,6 +15,12 @@ describe("sheetLayout", () => {
     expect(l.card).toBeGreaterThan(500);
     expect(Math.max(l.width / l.height, l.height / l.width)).toBeLessThan(1.6);
   });
+  test("thêm 2 dòng giá nhập vẫn nằm trong giới hạn", () => {
+    for (let n = 1; n <= 80; n++) {
+      const l = sheetLayout(Array(n).fill(1.44), 2);
+      expect(Math.max(l.width, l.height)).toBeLessThanOrEqual(MAX_SIDE);
+    }
+  });
   test("không có sản phẩm thì báo lỗi", () => expect(() => sheetLayout([])).toThrow());
 });
 

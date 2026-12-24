@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useIsFetching } from "@tanstack/react-query";
 import { Camera, Download, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { catalogKeys } from "@/data/catalog.queries";
+import { useAdmin } from "@/hooks/useAdmin";
+import { useDealerPrices } from "@/hooks/useDealerPrices";
+import { dealerPriceLines } from "@/lib/dealerPriceLines";
 import { drawProductSheet, sheetFileName, type SheetProduct } from "@/lib/productSheet";
 
 type Shot = { file: File; url: string; width: number; height: number };
@@ -22,6 +27,8 @@ const download = (shot: Shot) => {
   a.remove();
 };
 
+export type CaptureProduct = SheetProduct & { dbId: string; dealerPrice?: number | null };
+
 /** Đang lọc thì chỉ lấy sản phẩm còn hiện trên trang. */
 const shownProducts = (products: SheetProduct[]) => {
   const shown = new Set(
@@ -32,7 +39,26 @@ const shownProducts = (products: SheetProduct[]) => {
 };
 
 /** Gom cả trang sản phẩm vào một ảnh. Máy tính tải về ngay; điện thoại mở khung xem để lưu/chia sẻ. */
-export function ScreenshotButton({ title, products }: { title: string; products: SheetProduct[] }) {
+export function ScreenshotButton({ title, products }: { title: string; products: CaptureProduct[] }) {
+  const { ready, canViewDealerPrice, priceMode } = useAdmin();
+  // Cùng danh sách id với trang nên dùng chung dữ liệu đã tải, không gọi thêm mạng.
+  const ids = products.map((p) => p.dbId);
+  const dealerPrices = useDealerPrices(canViewDealerPrice, ids);
+  const dealerPricesVat = useDealerPrices(canViewDealerPrice, ids, "vat");
+  const fetching = useIsFetching({ queryKey: catalogKeys.dealerPrices }) > 0;
+  const latest = useRef<{ pending: boolean; products: SheetProduct[] }>({ pending: true, products });
+  latest.current = {
+    pending: !ready || (canViewDealerPrice && fetching),
+    products: products.map((p) => ({
+      ...p,
+      dealerLines: dealerPriceLines(
+        canViewDealerPrice,
+        priceMode,
+        dealerPrices[p.dbId] ?? p.dealerPrice,
+        dealerPricesVat[p.dbId],
+      ),
+    })),
+  };
   const busy = useRef(false);
   const [shot, setShot] = useState<Shot | null>(null);
   const [open, setOpen] = useState(false);
@@ -46,7 +72,12 @@ export function ScreenshotButton({ title, products }: { title: string; products:
     busy.current = true;
     const id = toast.loading("Đang tạo ảnh cả trang…");
     try {
-      const { blob, width, height, missing } = await drawProductSheet(title, shownProducts(products), (done, total) =>
+      // Bấm ngay khi trang vừa mở: chờ quyền và giá nhập tải xong để ảnh không thiếu giá.
+      for (let i = 0; latest.current.pending && i < 50; i++) await new Promise((done) => setTimeout(done, 200));
+      if (latest.current.pending) throw new Error("Chưa tải xong giá. Bạn thử lại sau giây lát.");
+      const list = shownProducts(latest.current.products);
+      const hasDealerPrice = list.some((p) => p.dealerLines?.length);
+      const { blob, width, height, missing } = await drawProductSheet(title, list, (done, total) =>
         toast.loading(`Đang tải ảnh sản phẩm ${done}/${total}…`, { id }),
       );
       const file = new File([blob], sheetFileName(window.location.pathname, new Date()), { type: blob.type });
@@ -60,6 +91,7 @@ export function ScreenshotButton({ title, products }: { title: string; products:
         download(next);
         toast.success("Đã tải ảnh cả trang", { id, description: "Gửi Zalo nhớ chọn HD để ảnh nét nhất." });
       }
+      if (hasDealerPrice) toast.info("Ảnh này có giá nhập", { description: "Chỉ gửi nội bộ, đừng gửi cho khách." });
       if (missing.length)
         toast.warning(`Ảnh thiếu hình của: ${missing.join(", ")}`, {
           description: "File ảnh đã bị xoá, chưa mở công khai hoặc mạng bị chặn.",

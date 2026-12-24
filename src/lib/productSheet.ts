@@ -3,10 +3,11 @@
  *
  * Zalo thu nhỏ ảnh theo cạnh dài, nên ảnh dọc dài sẽ mờ hết chữ. Ở đây sản phẩm được xếp nhiều cột
  * sao cho ảnh gần vuông và mỗi thẻ to nhất có thể; giá in cỡ lớn để vẫn đọc được sau khi Zalo nén.
- * Không vẽ giá nhập: ảnh này để gửi cho khách.
+ * Giá nhập chỉ có khi nơi gọi truyền `dealerLines` (tài khoản đang xem được giá nhập trên trang).
  */
 import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat } from "@/data/catalog.repository";
 import { IMG } from "@/data/images";
+import { NO_DEALER_PRICE, type DealerPriceLine } from "@/lib/dealerPriceLines";
 import { PRICE_NOTE, SITE_NAME } from "@/lib/catalogCopy";
 import { imageCandidates } from "@/lib/imageUrl";
 
@@ -18,6 +19,8 @@ export type SheetProduct = {
   salePrice?: number | null;
   /** Giá khuyến mãi đã gồm VAT. */
   installPrice?: number | null;
+  /** Các dòng giá nhập tài khoản này đang thấy trên trang. */
+  dealerLines?: DealerPriceLine[];
 };
 
 /** Safari iOS chỉ vẽ được canvas tối đa 16.777.216 điểm ảnh = 4096 × 4096. */
@@ -30,19 +33,20 @@ const DEFAULT_RATIO = 1.44;
 const GAP = 0.05;
 const NAME_H = 0.25;
 const PRICE_H = 0.47;
+const DEALER_H = 0.13;
 const HEADER_H = 0.42;
 const FOOTER_H = 0.14;
 
 export type SheetLayout = { cols: number; card: number; width: number; height: number; imageHeights: number[] };
 
 /** Chọn số cột để thẻ to nhất mà cả bảng vẫn nằm trong khung `maxSide` × `maxSide`. */
-export const sheetLayout = (ratios: number[], maxSide = MAX_SIDE): SheetLayout => {
+export const sheetLayout = (ratios: number[], dealerRows = 0, maxSide = MAX_SIDE): SheetLayout => {
   let best: SheetLayout | null = null;
   for (let cols = 1; cols <= ratios.length; cols++) {
     const rows: number[] = [];
     for (let i = 0; i < ratios.length; i += cols) rows.push(Math.max(...ratios.slice(i, i + cols)));
     const w = cols + GAP * (cols + 1);
-    const h = HEADER_H + FOOTER_H + rows.reduce((sum, r) => sum + r + NAME_H + PRICE_H + GAP, 0);
+    const h = HEADER_H + FOOTER_H + rows.reduce((sum, r) => sum + r + NAME_H + PRICE_H + dealerRows * DEALER_H + GAP, 0);
     const card = Math.floor(Math.min(MAX_CARD, maxSide / w, maxSide / h));
     if (best && card <= best.card) continue;
     best = {
@@ -201,6 +205,17 @@ const drawPrice = (ctx: CanvasRenderingContext2D, p: SheetProduct, x: number, y:
   drawLine(ctx, "Đã gồm VAT", x + w * 0.01, y + w * 0.348, 600, w * 0.055, w * 0.34);
 };
 
+const drawDealerLine = (ctx: CanvasRenderingContext2D, line: DealerPriceLine, x: number, y: number, w: number) => {
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillRect(x, y, w, Math.max(1, w * 0.003));
+  ctx.textAlign = "left";
+  ctx.fillStyle = MUTED;
+  drawLine(ctx, line.label, x, y + w * 0.092, 600, w * 0.055, w * 0.5);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#047857";
+  drawLine(ctx, line.price != null ? formatPrice(line.price) : NO_DEALER_PRICE, x + w, y + w * 0.1, 800, w * 0.085, w * 0.47);
+};
+
 export type Sheet = { blob: Blob; width: number; height: number; missing: string[] };
 
 /** `missing`: tên sản phẩm có ảnh nhưng không tải được (vd file Google Drive bị xoá hoặc chưa mở công khai). */
@@ -209,7 +224,8 @@ export async function drawProductSheet(
   products: SheetProduct[],
   onProgress: (done: number, total: number) => void,
 ): Promise<Sheet> {
-  const estimate = sheetLayout(products.map(() => DEFAULT_RATIO)).card;
+  const dealerRows = Math.max(0, ...products.map((p) => p.dealerLines?.length ?? 0));
+  const estimate = sheetLayout(products.map(() => DEFAULT_RATIO), dealerRows).card;
   const images: (HTMLImageElement | null)[] = products.map(() => null);
   let next = 0;
   let done = 0;
@@ -230,7 +246,7 @@ export async function drawProductSheet(
   ]);
 
   const ratios = images.map((img) => (img ? Math.min(1.6, img.naturalHeight / img.naturalWidth) : 0.6));
-  const { cols, card, width, height, imageHeights } = sheetLayout(ratios);
+  const { cols, card, width, height, imageHeights } = sheetLayout(ratios, dealerRows);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -255,7 +271,7 @@ export async function drawProductSheet(
 
   let y = head;
   imageHeights.forEach((imageHeight, row) => {
-    const rowHeight = imageHeight + (NAME_H + PRICE_H) * card;
+    const rowHeight = imageHeight + (NAME_H + PRICE_H + dealerRows * DEALER_H) * card;
     for (let i = row * cols; i < Math.min(products.length, (row + 1) * cols); i++) {
       const p = products[i];
       if (!p) continue;
@@ -286,7 +302,11 @@ export async function drawProductSheet(
         ctx.textAlign = "center";
         drawLine(ctx, SITE_NAME, x + card / 2, top + imageHeight / 2, 600, card * 0.06, card * 0.8);
       }
-      drawPrice(ctx, p, x + pad, top + imageHeight + pad * 0.6, card - pad * 2);
+      const priceTop = top + imageHeight + pad * 0.6;
+      drawPrice(ctx, p, x + pad, priceTop, card - pad * 2);
+      p.dealerLines?.forEach((line, n) =>
+        drawDealerLine(ctx, line, x + pad, priceTop + (0.405 + n * DEALER_H) * card, card - pad * 2),
+      );
     }
     y += rowHeight + gap;
   });
