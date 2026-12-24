@@ -56,7 +56,7 @@ function NodePage() {
   return (
     <div>
       <RememberVehicle path={`/c/${params.categoryId}/n/${params.nodeId}`} name={node.name} />
-      <PageHeader title={node.name} canCapture={node.products.length > 0} />
+      <PageHeader title={node.name} captureProducts={node.products} />
       <NodeLevel
         categoryId={category.id}
         categoryDbId={category.dbId}

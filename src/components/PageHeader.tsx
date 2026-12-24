@@ -4,10 +4,11 @@ import { ChevronLeft } from "lucide-react";
 import { HeaderMenu } from "./HeaderMenu";
 import { ScreenshotButton } from "./ScreenshotButton";
 import { Button } from "@/components/ui/button";
+import type { SheetProduct } from "@/lib/productSheet";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
-/** `canCapture`: hiện nút chụp màn hình — chỉ dùng cho trang có danh sách sản phẩm. */
-export function PageHeader({ title, canCapture = false }: { title: string; canCapture?: boolean }) {
+/** `captureProducts`: sản phẩm của trang; có sản phẩm thì hiện nút chụp cả trang. */
+export function PageHeader({ title, captureProducts = [] }: { title: string; captureProducts?: SheetProduct[] }) {
   const router = useRouter();
   const { ref, hidden } = useHideOnScroll<HTMLElement>();
 
@@ -38,7 +39,7 @@ export function PageHeader({ title, canCapture = false }: { title: string; canCa
         {title}
       </h1>
       <div className="flex shrink-0 items-center">
-        {canCapture ? <ScreenshotButton /> : null}
+        {captureProducts.length > 0 ? <ScreenshotButton title={title} products={captureProducts} /> : null}
         <HeaderMenu />
       </div>
     </header>

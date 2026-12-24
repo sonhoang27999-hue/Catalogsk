@@ -1045,9 +1045,6 @@ html.sk-viewer-full .sk-page-enter {
   .sk-catalog.sk-filter-drawer, .sk-catalog .sk-filter-count { animation: none !important; transition: none !important; }
 }
 
-/* Đang chụp màn hình (lib/screenCapture.ts): bỏ vệt sáng chạy qua chữ. */
-html[data-shot] .sk-title-sweep::after { display: none; }
-html[data-shot="page"] .sk-catalog .sk-reveal { opacity: 1; transform: none; animation: none; }
 /* Màn hẹp: chừa chỗ cho nút chụp mà tên đời xe dài không bị cắt. */
 @media (max-width: 399px) {
   .sk-catalog header h1 { font-size: 0.9375rem; padding-inline: 2px; }
