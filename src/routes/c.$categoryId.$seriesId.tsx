@@ -82,9 +82,9 @@ function SeriesPage() {
   return (
     <div>
       <RememberVehicle path={`/c/${params.categoryId}/${params.seriesId}`} name={series.name} />
-      <PageHeader title={series.name} />
+      <PageHeader title={series.name} captureProducts={products} />
       {products.length > 0 ? (
-        <p className="px-3 text-center text-xs text-muted-foreground">
+        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">
           {PRICE_NOTE}
         </p>
       ) : null}

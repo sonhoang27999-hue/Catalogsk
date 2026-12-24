@@ -2,10 +2,12 @@ import type { CSSProperties } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { HeaderMenu } from "./HeaderMenu";
+import { ScreenshotButton, type CaptureProduct } from "./ScreenshotButton";
 import { Button } from "@/components/ui/button";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
-export function PageHeader({ title }: { title: string }) {
+/** `captureProducts`: sản phẩm của trang; có sản phẩm thì hiện nút chụp cả trang. */
+export function PageHeader({ title, captureProducts = [] }: { title: string; captureProducts?: CaptureProduct[] }) {
   const router = useRouter();
   const { ref, hidden } = useHideOnScroll<HTMLElement>();
 
@@ -24,18 +26,21 @@ export function PageHeader({ title }: { title: string }) {
         type="button"
         aria-label="Quay lại"
         onClick={goBack}
-        className="flex size-10 items-center justify-center rounded-full text-foreground transition-colors active:bg-secondary"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors active:bg-secondary"
       >
         <ChevronLeft className="size-6" />
       </Button>
       <h1
-        className="sk-title-sweep truncate px-2 text-base font-bold tracking-tight"
+        className="sk-title-sweep min-w-0 flex-1 truncate px-2 text-center text-base font-bold tracking-tight"
         data-text={title}
         style={{ "--sk-sweep-delay": "1.1s" } as CSSProperties}
       >
         {title}
       </h1>
-      <HeaderMenu />
+      <div className="flex shrink-0 items-center">
+        {captureProducts.length > 0 ? <ScreenshotButton title={title} products={captureProducts} /> : null}
+        <HeaderMenu />
+      </div>
     </header>
   );
 }
