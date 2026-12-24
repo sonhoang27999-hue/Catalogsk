@@ -6,7 +6,8 @@ import { ScreenshotButton } from "./ScreenshotButton";
 import { Button } from "@/components/ui/button";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
-export function PageHeader({ title }: { title: string }) {
+/** `canCapture`: hiện nút chụp màn hình — chỉ dùng cho trang có danh sách sản phẩm. */
+export function PageHeader({ title, canCapture = false }: { title: string; canCapture?: boolean }) {
   const router = useRouter();
   const { ref, hidden } = useHideOnScroll<HTMLElement>();
 
@@ -37,7 +38,7 @@ export function PageHeader({ title }: { title: string }) {
         {title}
       </h1>
       <div className="flex shrink-0 items-center">
-        <ScreenshotButton />
+        {canCapture ? <ScreenshotButton /> : null}
         <HeaderMenu />
       </div>
     </header>

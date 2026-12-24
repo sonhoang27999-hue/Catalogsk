@@ -11,7 +11,6 @@ import { AddCategoryDialog } from "@/components/admin/AddDialogs";
 import { useAdmin } from "@/hooks/useAdmin";
 import { HomeBanner } from "@/components/HomeBanner";
 import { HeaderMenu } from "@/components/HeaderMenu";
-import { ScreenshotButton } from "@/components/ScreenshotButton";
 import { HomeSearch } from "@/components/catalog/HomeSearch";
 import { categoriesQueryOptions } from "@/data/catalog.queries";
 import { SEARCH_MIN_LENGTH, searchQueryOptions } from "@/data/search.queries";
@@ -85,10 +84,7 @@ function Home() {
         <div className="min-w-0 flex-1">
           <HomeSearch value={query} onChange={setQuery} categories={categories} results={results} loading={isSearching || query.trim() !== debouncedQuery.trim()} tooShort={tooShort} failed={searchFailed} />
         </div>
-        <div className="flex shrink-0 items-center">
-          <ScreenshotButton />
-          <HeaderMenu />
-        </div>
+        <HeaderMenu />
       </div>
 
       <VehiclePicker categories={categories} />

@@ -75,7 +75,7 @@ function CategoryPage() {
     return (
       <div>
         <RememberVehicle path={`/c/${category.id}`} name={category.name} />
-        <PageHeader title={category.name} />
+        <PageHeader title={category.name} canCapture={category.rootProducts.length > 0} />
         <NodeLevel
           categoryId={category.id}
           categoryDbId={category.dbId}

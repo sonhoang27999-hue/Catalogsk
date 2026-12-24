@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { captureFileName, captureImageUrl, captureScale, TOUCH_MAX_PIXELS } from "./screenCapture";
+import { captureFileName, captureImageUrl, captureScale, pageCuts, TOUCH_MAX_PIXELS } from "./screenCapture";
 
 describe("captureScale", () => {
   test("ảnh chụp luôn nằm trong giới hạn điểm ảnh", () => {
@@ -36,4 +36,20 @@ test("captureFileName", () => {
   const at = new Date(2026, 11, 24, 9, 5, 7);
   expect(captureFileName("/c/honda/civic-gen-11", at)).toBe("sk-light-civic-gen-11-20261224-090507.png");
   expect(captureFileName("/", at)).toBe("sk-light-trang-chu-20261224-090507.png");
+});
+
+describe("pageCuts", () => {
+  const one = [{ top: 100, bottom: 700 }, { top: 720, bottom: 1300 }, { top: 1320, bottom: 1900 }];
+  test("trang ngắn giữ một ảnh", () => expect(pageCuts(one, 0, 1900, 2000)).toEqual([{ top: 0, bottom: 1900 }]));
+  test("cắt giữa hai sản phẩm", () =>
+    expect(pageCuts(one, 0, 1900, 1400)).toEqual([{ top: 0, bottom: 1300 }, { top: 1300, bottom: 1900 }]));
+  test("hai cột lệch chiều cao: không cắt xuyên thẻ bên cạnh", () => {
+    const two = [{ top: 0, bottom: 500 }, { top: 0, bottom: 600 }, { top: 620, bottom: 1100 }, { top: 620, bottom: 1200 }];
+    expect(pageCuts(two, 0, 1200, 700)).toEqual([{ top: 0, bottom: 600 }, { top: 600, bottom: 1200 }]);
+  });
+  test("thẻ quá cao vẫn dừng được và phủ hết trang", () => {
+    const parts = pageCuts([{ top: 0, bottom: 1000 }], 0, 1000, 300);
+    expect(parts.length).toBe(4);
+    expect(parts.at(-1)).toEqual({ top: 900, bottom: 1000 });
+  });
 });

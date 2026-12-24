@@ -8,6 +8,9 @@
 /** Safari iOS không tạo được canvas lớn hơn 16.777.216 điểm ảnh; máy cảm ứng dùng chung mức này. */
 export const TOUCH_MAX_PIXELS = 16_777_216;
 export const DESKTOP_MAX_PIXELS = 33_177_600;
+/** Cả trang trên máy tính: đủ bộ nhớ để gom vào một ảnh dài. Cạnh ảnh không vượt mức Firefox/Chrome vẽ được. */
+const DESKTOP_PAGE_PIXELS = 64_000_000;
+const MAX_SIDE = 32_000;
 const MAX_IMAGE_WIDTH = 4000;
 
 /** Tỉ lệ phóng lớn nhất mà ảnh chụp vẫn nằm trong giới hạn điểm ảnh. */
@@ -28,10 +31,32 @@ export const captureImageUrl = (src: string, width: number): string => {
   return src;
 };
 
-export const captureFileName = (pathname: string, now: Date): string => {
+export type Box = { top: number; bottom: number };
+
+/**
+ * Chia trang dài thành các đoạn cao tối đa `maxHeight`, chỉ cắt ở chỗ không xuyên qua thẻ sản phẩm nào.
+ * Thẻ cao hơn cả một đoạn thì đành cắt ngang.
+ */
+export const pageCuts = (boxes: Box[], top: number, bottom: number, maxHeight: number): Box[] => {
+  const safe = boxes
+    .map((b) => b.bottom)
+    .filter((y) => !boxes.some((b) => b.top < y - 1 && b.bottom > y + 1))
+    .sort((a, b) => a - b);
+  const parts: Box[] = [];
+  let start = top;
+  while (bottom - start > maxHeight) {
+    const cut = safe.filter((y) => y > start + 1 && y <= start + maxHeight).pop() ?? start + maxHeight;
+    parts.push({ top: start, bottom: cut });
+    start = cut;
+  }
+  parts.push({ top: start, bottom });
+  return parts;
+};
+
+export const captureFileName = (pathname: string, now: Date, part?: number): string => {
   const page = pathname.split("/").filter(Boolean).pop() ?? "trang-chu";
   const p = (n: number) => String(n).padStart(2, "0");
-  return `sk-light-${page.replace(/[^\w-]+/g, "-")}-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}.png`;
+  return `sk-light-${page.replace(/[^\w-]+/g, "-")}-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}${part ? `-${part}` : ""}.png`;
 };
 
 const toDataUrl = (blob: Blob): Promise<string> =>
@@ -110,18 +135,22 @@ const isBlank = (canvas: HTMLCanvasElement): boolean => {
 
 export type Capture = { blob: Blob; width: number; height: number };
 
-export async function captureScreen(): Promise<Capture> {
+/** Vùng cần chụp theo toạ độ trang (đã cộng phần cuộn). */
+type Area = { left: number; top: number; width: number; height: number };
+
+async function captureArea(area: Area, scale: number, wholePage: boolean): Promise<Capture> {
   const [{ createContext, destroyContext, domToCanvas }, cssText] = await Promise.all([
     import("modern-screenshot"),
     loadFontCss(),
   ]);
 
-  const width = document.documentElement.clientWidth;
-  const height = window.innerHeight;
-  const touch = window.matchMedia("(pointer: coarse)").matches;
-  const scale = captureScale(width, height, touch ? TOUCH_MAX_PIXELS : DESKTOP_MAX_PIXELS);
-
-  const onScreen = (r: DOMRect) => r.bottom > 0 && r.top < height && r.right > 0 && r.left < width;
+  const { width, height } = area;
+  // Tính lại mỗi lần gọi: người dùng có thể cuộn trong lúc đang vẽ.
+  const onScreen = (r: DOMRect) => {
+    const top = r.top + window.scrollY - area.top;
+    const left = r.left + window.scrollX - area.left;
+    return top < height && top + r.height > 0 && left < width && left + r.width > 0;
+  };
   const imageWidths = new Map<string, number>();
   document.querySelectorAll("img").forEach((img) => {
     const r = img.getBoundingClientRect();
@@ -139,6 +168,8 @@ export async function captureScreen(): Promise<Capture> {
 
   const render = async (s: number) => {
     const origin = document.body.getBoundingClientRect();
+    const shiftTop = origin.top + window.scrollY - area.top;
+    const shiftLeft = origin.left + window.scrollX - area.left;
     const marked = markSticky();
     // createContext chờ MỌI ảnh trong trang, kể cả ảnh lazy ngoài màn hình không bao giờ tải:
     // không chờ ở bước này, sau đó mới trả thời gian chờ bình thường cho các bước tải/vẽ.
@@ -149,11 +180,13 @@ export async function captureScreen(): Promise<Capture> {
       timeout: 1,
       font: cssText ? { cssText } : {},
       backgroundColor: getComputedStyle(document.body).backgroundColor,
-      style: { position: "static", margin: `${origin.top}px 0 0 ${origin.left}px` },
+      style: { position: "static", margin: `${shiftTop}px 0 0 ${shiftLeft}px` },
       features: { restoreScrollPosition: true },
       // Phần tử ngoài màn hình chỉ giữ khung rỗng (đúng kích thước) để bố cục không xê dịch.
       filter: (node) => {
-        if (node instanceof Element && node.matches("[data-sonner-toaster], iframe")) return false;
+        if (node instanceof Element && node.matches("[data-sonner-toaster], [data-radix-popper-content-wrapper], iframe")) return false;
+        // Cả trang: thanh đáy, nút về đầu trang... đi theo màn hình nên không thuộc về trang.
+        if (wholePage && node instanceof Element && getComputedStyle(node).position === "fixed") return false;
         const parent = node.parentElement;
         if (!parent) return true;
         const r = parent.getBoundingClientRect();
@@ -162,12 +195,15 @@ export async function captureScreen(): Promise<Capture> {
       onCloneEachNode: (node) => {
         if (!(node instanceof HTMLElement)) return;
         if (isSafari) node.style.setProperty("box-shadow", "none", "important");
+        // Nút vừa bấm còn viền focus: không đưa vào ảnh.
+        if (node instanceof HTMLButtonElement) node.style.setProperty("outline", "none", "important");
         if (node instanceof HTMLInputElement && !node.value && placeholderColor)
           node.style.setProperty("-webkit-text-fill-color", placeholderColor, "important");
         const shift = node.getAttribute(SHIFT_ATTR);
         if (shift === null) return;
         node.style.setProperty("position", "relative", "important");
-        node.style.setProperty("inset", `${shift}px auto auto auto`, "important");
+        node.style.setProperty("inset", `${wholePage ? 0 : shift}px auto auto auto`, "important");
+        if (wholePage) node.style.setProperty("transform", "none", "important");
       },
       fetchFn: async (url) => {
         for (const candidate of captureCandidates(url, (imageWidths.get(url) ?? 0) * s || MAX_IMAGE_WIDTH)) {
@@ -186,7 +222,7 @@ export async function captureScreen(): Promise<Capture> {
       context.drawImageCount = Math.min(context.drawImageCount, 3);
     };
     // Tắt vệt sáng chạy qua tiêu đề/giá để chữ trong ảnh không bị mờ một đoạn.
-    document.documentElement.dataset["shot"] = "";
+    document.documentElement.dataset["shot"] = wholePage ? "page" : "screen";
     try {
       return await domToCanvas(context);
     } finally {
@@ -210,4 +246,61 @@ export async function captureScreen(): Promise<Capture> {
     }
   }
   throw new Error("Không chụp được màn hình trên máy này.");
+}
+
+const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
+
+/** Chụp đúng phần đang hiện trên màn hình. */
+export async function captureScreen(): Promise<Capture> {
+  const width = document.documentElement.clientWidth;
+  const height = window.innerHeight;
+  const scale = captureScale(width, height, isTouch() ? TOUCH_MAX_PIXELS : DESKTOP_MAX_PIXELS);
+  return captureArea({ left: window.scrollX, top: window.scrollY, width, height }, scale, false);
+}
+
+/** Ảnh ngoài màn hình chưa tải thì chưa có chiều cao: tải hết trước khi đo và cắt trang. */
+const loadImages = async (root: Element, onProgress: (text: string) => void): Promise<void> => {
+  const images = [...root.querySelectorAll("img")];
+  images.forEach((img) => { img.loading = "eager"; });
+  const deadline = Date.now() + 60_000;
+  for (;;) {
+    const waiting = [...root.querySelectorAll("img")].filter((img) => !img.complete || img.dataset["loaded"] === "false").length;
+    if (!waiting || Date.now() > deadline) return;
+    onProgress(`Đang tải ảnh sản phẩm ${Math.max(0, images.length - waiting)}/${images.length}…`);
+    await new Promise((done) => setTimeout(done, 250));
+  }
+};
+
+/**
+ * Chụp cả trang, từ tiêu đề tới hết danh sách sản phẩm (không lấy phần video bên dưới vì trình duyệt không đọc được).
+ * Trang vượt giới hạn điểm ảnh của máy thì tách thành nhiều ảnh nét thay vì một ảnh mờ.
+ */
+export async function capturePage(onProgress: (text: string) => void): Promise<Capture[]> {
+  const page = document.querySelector<HTMLElement>(".sk-page-enter") ?? document.body;
+  const lists = page.querySelectorAll(".sk-product-list:has(.sk-product-card)");
+  const list = lists[lists.length - 1];
+  await loadImages(list ?? page, onProgress);
+
+  const pageRect = page.getBoundingClientRect();
+  const top = pageRect.top + window.scrollY;
+  const bottom = Math.ceil((list ?? page).getBoundingClientRect().bottom + window.scrollY);
+  const left = pageRect.left + window.scrollX;
+  const width = Math.round(pageRect.width);
+  const boxes = [...page.querySelectorAll(".sk-reveal")].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+  });
+
+  const maxPixels = isTouch() ? TOUCH_MAX_PIXELS : DESKTOP_PAGE_PIXELS;
+  // Đủ nét để đọc chữ nhỏ trên ảnh sản phẩm: ít nhất 1200 điểm ảnh ngang, màn rộng ít nhất gấp đôi.
+  const minScale = Math.max(2, Math.min(3, 1200 / width));
+  const scale = Math.min(4, Math.max(minScale, captureScale(width, bottom - top, maxPixels)));
+  const parts = pageCuts(boxes, top, bottom, Math.floor(Math.min(MAX_SIDE / scale, maxPixels / (width * scale * scale))));
+
+  const shots: Capture[] = [];
+  for (const [i, part] of parts.entries()) {
+    onProgress(parts.length > 1 ? `Đang vẽ ảnh ${i + 1}/${parts.length}…` : "Đang vẽ ảnh…");
+    shots.push(await captureArea({ left, top: part.top, width, height: Math.ceil(part.bottom - part.top) }, scale, true));
+  }
+  return shots;
 }
