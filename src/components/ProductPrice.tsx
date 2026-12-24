@@ -29,8 +29,9 @@ export function ProductPrice({
   const onSale = listed && salePrice != null && salePrice > 0 && salePrice < price;
 
   return (
-    <div className="sk-price-panel">
-      <div className="flex items-end justify-between gap-3 py-2.5">
+    <div className="sk-price-panel @container">
+      {/* Khung hẹp (điện thoại, 2 cột trên máy tính bảng): giá gồm VAT xuống dòng riêng, căn trái thẳng hàng. */}
+      <div className="flex flex-col gap-3 py-2.5 @min-[26rem]:flex-row @min-[26rem]:items-end @min-[26rem]:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -57,10 +58,9 @@ export function ProductPrice({
         </div>
 
         {onSale ? (
-          <div className="shrink-0 text-right">
+          <div className="@min-[26rem]:shrink-0 @min-[26rem]:text-right">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-              Giá khuyến mãi
-              <br />
+              Giá khuyến mãi <br className="hidden @min-[26rem]:inline" />
               đã gồm VAT
             </p>
             <p className="mt-0.5 text-2xl leading-tight font-extrabold tabular-nums text-foreground">

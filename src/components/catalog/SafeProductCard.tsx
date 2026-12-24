@@ -13,14 +13,14 @@ export function SafeProductCard({product,children}: {product:Product;children?:R
     <div className="bg-secondary px-3 py-3"><h2 className="text-xl font-bold">{product.name}</h2>{product.description ? <ExpandableText className="mt-1 text-sm text-muted-foreground">{product.description}</ExpandableText> : null}{children}</div>
     <ProductMedia src={product.image} name={product.name} price={product.price} salePrice={product.salePrice} />
     {product.detailUrl && safeWebLink(product.detailUrl) ? <a href={withCatalogSource(product.detailUrl)} target="_blank" rel="noopener noreferrer" className="block px-3 py-3 text-center text-sm text-gold">{DETAIL_LINK_LABEL}</a> : null}
-    <div className="px-3 py-3">
+    <div className="@container px-3 py-3">
       <div className="flex flex-wrap items-center gap-2"><p className="text-xs text-muted-foreground">{sale ? 'Giá khuyến mãi chưa VAT' : listed ? 'Giá niêm yết' : 'Giá bán'}</p>{sale ? <span className="sk-discount rounded-md px-2 py-0.5 text-xs font-extrabold text-primary-foreground">-{discount}%</span> : null}</div>
-      <div className="flex items-end justify-between gap-3">
+      <div className="flex flex-col gap-3 @min-[26rem]:flex-row @min-[26rem]:items-end @min-[26rem]:justify-between">
         <div className="min-w-0">
           <p className="text-3xl font-extrabold">{listed ? formatPrice(sale ? (product.salePrice ?? product.price) : product.price) : CONTACT_PRICE_LABEL}</p>
           {sale ? <p className="text-sm text-muted-foreground line-through">{formatPrice(product.price)}</p> : null}
         </div>
-        {sale ? <div className="shrink-0 text-right"><p className="text-xs text-muted-foreground">Giá khuyến mãi<br />đã gồm VAT</p><p className="text-2xl font-extrabold">{formatPrice(salePriceWithVat(product.salePrice ?? product.price, product.installPrice))}</p></div> : null}
+        {sale ? <div className="@min-[26rem]:shrink-0 @min-[26rem]:text-right"><p className="text-xs text-muted-foreground">Giá khuyến mãi <br className="hidden @min-[26rem]:inline" />đã gồm VAT</p><p className="text-2xl font-extrabold">{formatPrice(salePriceWithVat(product.salePrice ?? product.price, product.installPrice))}</p></div> : null}
       </div>
     </div>
   </article></div>;

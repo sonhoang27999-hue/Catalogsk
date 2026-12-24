@@ -89,7 +89,7 @@ function NodeLevelContent({
     <div className="pb-8">
       {showJump ? <ProductJumpNav products={visibleProducts} listRef={listRef} /> : null}
       {products.length > 0 ? (
-        <p className="px-3 text-center text-xs text-muted-foreground">
+        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">
           {PRICE_NOTE}
         </p>
       ) : null}

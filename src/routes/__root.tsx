@@ -106,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#09090b" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black" },
       { name: "apple-mobile-web-app-title", content: "SK" },
       { title: "Báo giá phụ kiện ô tô | SK Ambient Light" },
       { name: "description", content: SITE_DESCRIPTION },
@@ -212,13 +212,16 @@ function RootComponent() {
         <>
           {/* Điện thoại/tablet: khung 480px như cũ. Desktop: khung app nổi trên nền gradient. */}
           <div className="min-h-screen lux-ambient lg:flex lg:items-start lg:justify-center lg:bg-[radial-gradient(120%_120%_at_50%_0%,color-mix(in_oklab,var(--brand)_18%,var(--background))_0%,var(--background)_60%)] lg:py-8">
-            <div className="mx-auto min-h-screen w-full max-w-[480px] bg-background pb-10 shadow-sm lg:min-h-[calc(100vh-4rem)] lg:overflow-hidden lg:rounded-[28px] lg:pb-16 lg:lux-frame">
-              <Outlet />
+            <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-background shadow-sm lg:min-h-[calc(100vh-4rem)] lg:overflow-clip lg:rounded-[28px] lg:lux-frame">
+              <div className="flex-1 pb-4">
+                <Outlet />
+              </div>
+              {/* sticky trong khung (không fixed): nội dung dài không lòi ra dưới chân trang trên máy tính. */}
+              <footer className="sticky bottom-0 z-50 border-t border-border bg-background pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-center text-[11px] font-medium tracking-wide text-muted-foreground">
+                ~ Sản phẩm do SK Ambient Light Luxury phát triển ~
+              </footer>
             </div>
           </div>
-          <footer className="fixed bottom-0 left-1/2 z-50 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-background py-2.5 text-center text-[11px] font-medium tracking-wide text-muted-foreground lg:bottom-8 lg:rounded-b-[28px] lg:border-x">
-            ~ Sản phẩm do SK Ambient Light Luxury phát triển ~
-          </footer>
         </>
       )}
       </WorkflowProvider>

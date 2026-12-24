@@ -11,6 +11,7 @@ import { AddCategoryDialog } from "@/components/admin/AddDialogs";
 import { useAdmin } from "@/hooks/useAdmin";
 import { HomeBanner } from "@/components/HomeBanner";
 import { HeaderMenu } from "@/components/HeaderMenu";
+import { ScreenshotButton } from "@/components/ScreenshotButton";
 import { HomeSearch } from "@/components/catalog/HomeSearch";
 import { categoriesQueryOptions } from "@/data/catalog.queries";
 import { SEARCH_MIN_LENGTH, searchQueryOptions } from "@/data/search.queries";
@@ -81,10 +82,13 @@ function Home() {
     <div>
       <HomeBanner />
       <div ref={headerRef} data-scroll-hidden={hidden} className="sk-scroll-header sk-glass sticky top-0 z-20 flex items-center gap-2 px-3 py-3">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <HomeSearch value={query} onChange={setQuery} categories={categories} results={results} loading={isSearching || query.trim() !== debouncedQuery.trim()} tooShort={tooShort} failed={searchFailed} />
         </div>
-        <HeaderMenu />
+        <div className="flex shrink-0 items-center">
+          <ScreenshotButton />
+          <HeaderMenu />
+        </div>
       </div>
 
       <VehiclePicker categories={categories} />
@@ -109,7 +113,7 @@ function Home() {
 
           <div className="flex items-end justify-between gap-3 px-4 pt-7 pb-3">
             <h2
-              className="sk-gradient-text sk-title-sweep w-fit text-2xl font-bold"
+              className="sk-gradient-text sk-title-sweep w-fit text-xl min-[400px]:text-2xl font-bold"
               data-text="Danh mục Sản phẩm"
               style={{ "--sk-sweep-delay": "2.8s" } as CSSProperties}
             >
