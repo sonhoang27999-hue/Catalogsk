@@ -24,6 +24,7 @@ import {
   saveRow,
   toSlug,
 } from "@/data/admin.api";
+import { priceWithVat, VAT_LABEL } from "@/data/catalog.repository";
 import { checkProduct, confirmWarnings } from "@/lib/productChecks";
 import { supabase } from "@/integrations/supabase/client";
 import { toEmbedUrl } from "@/lib/video";
@@ -360,7 +361,11 @@ export function AddProductDialog({
         await saveDealerPrice(
           productId,
           form.dealerPrice.trim() ? num(form.dealerPrice) : null,
-          form.dealerPriceVat.trim() ? num(form.dealerPriceVat) : null,
+          form.dealerPrice.trim()
+            ? priceWithVat(num(form.dealerPrice))
+            : form.dealerPriceVat.trim()
+              ? num(form.dealerPriceVat)
+              : null,
         );
       }
       return vars.keepOpen;
@@ -450,9 +455,14 @@ export function AddProductDialog({
                 onChange={(e) => set("dealerPrice")(e.target.value)}
               />
             </Field>
-            <Field label="Giá nhập đã gồm VAT">
+            <Field label={`Giá nhập đã gồm ${VAT_LABEL} (tự tính)`}>
               <Input
-                value={form.dealerPriceVat}
+                value={
+                  form.dealerPrice.trim()
+                    ? String(priceWithVat(num(form.dealerPrice)))
+                    : form.dealerPriceVat
+                }
+                readOnly={Boolean(form.dealerPrice.trim())}
                 inputMode="numeric"
                 maxLength={12}
                 placeholder="Để trống nếu chưa có"

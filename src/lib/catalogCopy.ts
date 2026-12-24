@@ -5,7 +5,7 @@
 
 /** Dòng ghi chú dưới bảng giá (giá đã gồm VAT và công lắp: chủ xác nhận 10/12/2026). */
 export const PRICE_NOTE =
-  "Giá niêm yết đã gồm VAT và công lắp tại đại lý SK · Bảo hành 24 tháng từ ngày kích hoạt";
+  "Giá khuyến mãi đã gồm VAT tính theo VAT 10% · Giá niêm yết đã gồm VAT và công lắp tại đại lý SK · Bảo hành 24 tháng từ ngày kích hoạt";
 
 /** Chữ trên nút dẫn sang trang sản phẩm ở sklight.vn. */
 export const DETAIL_LINK_LABEL = "Xem sản phẩm lên xe thực tế";
@@ -33,8 +33,8 @@ export const categoryTitle = (slug: string, name: string) =>
 
 export const categoryDescription = (slug: string, name: string) =>
   isBrandCategory(slug)
-    ? `Báo giá LED nội thất, ốp thay zin theo từng dòng xe ${name}. Giá đã gồm VAT và công lắp tại đại lý SK, bảo hành 24 tháng.`
-    : `Báo giá ${name}: LED nội thất SK lắp được cho nhiều dòng xe. Giá đã gồm VAT và công lắp tại đại lý SK, bảo hành 24 tháng.`;
+    ? `Báo giá LED nội thất, ốp thay zin theo từng dòng xe ${name}. Giá đã gồm VAT 10% và công lắp tại đại lý SK, bảo hành 24 tháng.`
+    : `Báo giá ${name}: LED nội thất SK lắp được cho nhiều dòng xe. Giá đã gồm VAT 10% và công lắp tại đại lý SK, bảo hành 24 tháng.`;
 
 /** Tên đầy đủ "Toyota Camry 2019-2024": thêm tên hãng nếu tên dòng xe chưa có. */
 export const fullSeriesName = (categorySlug: string, brand: string, series: string) => {
@@ -48,11 +48,11 @@ export const seriesTitle = (categorySlug: string, brand: string, series: string)
 
 // Không ghi "giá từ": món rẻ nhất thường là món phụ (điều khiển giọng nói, vành loa), dễ hiểu nhầm.
 export const seriesDescription = (categorySlug: string, brand: string, series: string) =>
-  `Báo giá LED nội thất ${fullSeriesName(categorySlug, brand, series)}, ốp thay zin. Giá đã gồm VAT và công lắp tại đại lý SK, bảo hành 24 tháng.`;
+  `Báo giá LED nội thất ${fullSeriesName(categorySlug, brand, series)}, ốp thay zin. Giá đã gồm VAT 10% và công lắp tại đại lý SK, bảo hành 24 tháng.`;
 
 /** Mô tả chung của catalog (trang chủ, thẻ chia sẻ mặc định). */
 export const SITE_DESCRIPTION =
-  "Xem báo giá đèn nội thất, đèn trần sao, loa treble và phụ kiện theo đúng hãng xe, đời xe. Giá đã gồm VAT và công lắp tại đại lý SK.";
+  "Xem báo giá đèn nội thất, đèn trần sao, loa treble và phụ kiện theo đúng hãng xe, đời xe. Giá đã gồm VAT 10% và công lắp tại đại lý SK.";
 
 /** Điều kiện mật khẩu khi đăng ký đại lý. Trả về câu báo lỗi, hoặc null nếu hợp lệ. */
 export const dealerPasswordProblem = (username: string, password: string): string | null => {

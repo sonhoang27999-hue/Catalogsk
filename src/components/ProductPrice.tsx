@@ -2,17 +2,15 @@
  * Khối hiển thị giá sản phẩm: giá niêm yết, giá khuyến mãi và giá nhập.
  * Giá nhập chỉ hiển thị với tài khoản được cấp quyền xem giá.
  */
-import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat } from "@/data/catalog.repository";
+import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat, VAT_LABEL } from "@/data/catalog.repository";
 import { dealerPriceLines, NO_DEALER_PRICE } from "@/lib/dealerPriceLines";
 import { useAdmin } from "@/hooks/useAdmin";
 
 type Props = {
   price: number;
   salePrice?: number | null | undefined;
-  /** Giá khuyến mãi đã gồm VAT lấy nguyên văn từ bảng giá (install_price). */
-  salePriceVat?: number | null | undefined;
   dealerPrice?: number | null | undefined;
-  /** Giá nhập đã gồm VAT nhập từ file Excel. */
+  /** Giá nhập đã gồm VAT đã lưu, chỉ dùng khi thiếu giá nhập chưa VAT. */
   dealerPriceVat?: number | null | undefined;
   canViewDealerPrice?: boolean | undefined;
 };
@@ -20,7 +18,6 @@ type Props = {
 export function ProductPrice({
   price,
   salePrice,
-  salePriceVat,
   dealerPrice,
   dealerPriceVat,
   canViewDealerPrice,
@@ -64,10 +61,10 @@ export function ProductPrice({
           <div className="@min-[26rem]:shrink-0 @min-[26rem]:text-right">
             <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
               Giá khuyến mãi <br className="hidden @min-[26rem]:inline" />
-              đã gồm VAT
+              đã gồm {VAT_LABEL}
             </p>
             <p className="mt-0.5 text-2xl leading-tight font-extrabold tabular-nums text-foreground">
-              {formatPrice(salePriceWithVat(salePrice, salePriceVat))}
+              {formatPrice(salePriceWithVat(salePrice))}
             </p>
           </div>
         ) : null}

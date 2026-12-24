@@ -240,7 +240,7 @@ export function ExcelImport() {
                         isNew={d.status === "new"}
                       />
                       <PriceLine
-                        label="Giá nhập gồm VAT"
+                        label="Giá nhập gồm VAT 10%"
                         before={d.current?.dealerPriceVat ?? null}
                         after={d.row.dealerPriceVat}
                         isNew={d.status === "new"}

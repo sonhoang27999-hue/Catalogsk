@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { priceWithVat, VAT_LABEL } from "@/data/catalog.repository";
 import { checkProduct, confirmWarnings } from "@/lib/productChecks";
 import { saveDealerPrice, saveRow } from "@/data/admin.api";
 import { useRefreshCatalog } from "@/hooks/useRefreshCatalog";
@@ -110,7 +111,11 @@ export function EditButton({
         });
         const dealer = String(form.dealerPrice ?? "").trim();
         const dealerVat = String(form.dealerPriceVat ?? "").trim();
-        await saveDealerPrice(id, dealer ? num(dealer) : null, dealerVat ? num(dealerVat) : null);
+        await saveDealerPrice(
+          id,
+          dealer ? num(dealer) : null,
+          dealer ? priceWithVat(num(dealer)) : dealerVat ? num(dealerVat) : null,
+        );
         return;
       }
 
@@ -244,9 +249,14 @@ export function EditButton({
                       onChange={(e) => set("dealerPrice")(e.target.value)}
                     />
                   </Field>
-                  <Field label="Giá nhập đã gồm VAT">
+                  <Field label={`Giá nhập đã gồm ${VAT_LABEL} (tự tính)`}>
                     <Input
-                      value={String(form.dealerPriceVat ?? "")}
+                      value={
+                        String(form.dealerPrice ?? "").trim()
+                          ? String(priceWithVat(num(String(form.dealerPrice))))
+                          : String(form.dealerPriceVat ?? "")
+                      }
+                      readOnly={Boolean(String(form.dealerPrice ?? "").trim())}
                       inputMode="numeric"
                       maxLength={12}
                       placeholder="Để trống nếu chưa có"

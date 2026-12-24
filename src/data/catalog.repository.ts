@@ -8,18 +8,18 @@ import type { Category } from "./catalog";
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value);
 
-/** Thuế VAT áp cho giá khuyến mãi (giá khuyến mãi lưu trong DB là giá chưa VAT). */
-export const SALE_VAT_RATE = 0.08;
+/** Thuế VAT 10%, hết giảm còn 8% từ 01/01/2027. Đổi thuế thì chỉ sửa số này. */
+export const VAT_PERCENT = 10;
+export const VAT_LABEL = `VAT ${VAT_PERCENT}%`;
+
+/** Giá đã gồm VAT = giá chưa VAT × 1,10, đúng từng đồng, không làm tròn nghìn. */
+export const priceWithVat = (value: number) => Math.round((value * (100 + VAT_PERCENT)) / 100);
 
 /**
- * Giá khuyến mãi đã gồm VAT. Ưu tiên giá lấy nguyên văn từ bảng giá Excel
- * (cột "Giá lắp đặt khuyến mãi đã gồm VAT", lưu ở install_price), không làm tròn.
- * Chỉ khi sản phẩm chưa có số đó mới tạm tính = giá chưa VAT × 1,08, làm tròn 100.000 đồng.
+ * Giá khuyến mãi đã gồm VAT, luôn tính từ giá khuyến mãi chưa VAT (sale_price).
+ * Không dùng install_price vì cột đó còn số cũ theo thuế 8%.
  */
-export const salePriceWithVat = (salePrice: number, exactWithVat?: number | null) =>
-  exactWithVat != null && exactWithVat > 0
-    ? exactWithVat
-    : Math.round((salePrice * (1 + SALE_VAT_RATE)) / 100000) * 100000;
+export const salePriceWithVat = priceWithVat;
 
 /** Chữ hiện thay giá khi sản phẩm chưa niêm yết giá (giá = 0). */
 export const CONTACT_PRICE_LABEL = "Liên hệ";

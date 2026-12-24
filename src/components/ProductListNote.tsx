@@ -32,7 +32,7 @@ const DealerProfileDialog = lazy(() =>
 );
 
 export const DEFAULT_PRODUCT_NOTE =
-  "Giá trên đã gồm VAT, có thể không lấy VAT. Liên hệ: 0868055555 để đăng ký làm đại lý phân phối sỉ.";
+  "Giá trên đã gồm VAT 10%, có thể không lấy VAT. Liên hệ: 0868055555 để đăng ký làm đại lý phân phối sỉ.";
 
 export function ProductListNote() {
   const { canManage: isAdmin, isAuthenticated, isDealer1, userId } = useAdmin();
