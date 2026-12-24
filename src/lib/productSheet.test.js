@@ -64,8 +64,7 @@ describe("sheetImageUrls", () => {
 
 test("sheetFileName", () => {
   const at = new Date(2026, 11, 24, 9, 5, 7);
-  expect(sheetFileName("/c/honda/civic-gen-11", at)).toBe(
-    "sk-light-civic-gen-11-20261224-090507.jpg",
-  );
-  expect(sheetFileName("/", at)).toBe("sk-light-trang-chu-20261224-090507.jpg");
+  const stamp = "20261224-090507";
+  expect(sheetFileName("/c/honda/civic-gen-11", at)).toBe(`sk-light-civic-gen-11-${stamp}.jpg`);
+  expect(sheetFileName("/", at)).toBe(`sk-light-trang-chu-${stamp}.jpg`);
 });
