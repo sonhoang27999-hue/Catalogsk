@@ -14,13 +14,35 @@ import { useImageGestures } from "@/hooks/useImageGestures";
 
 type Props = { src: string | null | undefined; alt: string; children: ReactNode };
 
-function ZoomSurface({ src, alt, onDismiss }: { src: Props['src']; alt: string; onDismiss: () => void }) {
+function ZoomSurface({
+  src,
+  alt,
+  onDismiss,
+}: {
+  src: Props["src"];
+  alt: string;
+  onDismiss: () => void;
+}) {
   const { viewportRef, mediaRef } = useImageGestures(onDismiss);
-  return <div ref={viewportRef} className="sk-no-save max-h-[80vh] overflow-auto overscroll-contain" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()}>
-    <div ref={mediaRef} className="sk-zoom-media" data-zoomed="false">
-      <SmartImage src={src} alt={alt} size="detail" eager fallbackContent={<ProductPlaceholder />} className="block h-auto w-full object-contain" />
+  return (
+    <div
+      ref={viewportRef}
+      className="sk-no-save max-h-[80vh] overflow-auto overscroll-contain"
+      onContextMenu={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
+    >
+      <div ref={mediaRef} className="sk-zoom-media" data-zoomed="false">
+        <SmartImage
+          src={src}
+          alt={alt}
+          size="detail"
+          eager
+          fallbackContent={<ProductPlaceholder />}
+          className="block h-auto w-full object-contain"
+        />
+      </div>
     </div>
-  </div>;
+  );
 }
 
 export const ImageZoom = memo(function ImageZoom({ src, alt, children }: Props) {
@@ -42,11 +64,16 @@ export const ImageZoom = memo(function ImageZoom({ src, alt, children }: Props) 
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent aria-describedby={undefined} className="sk-catalog sk-image-lightbox w-[calc(100vw-16px)] max-w-[900px] overflow-hidden rounded-2xl bg-card p-0 sm:rounded-2xl" onOpenAutoFocus={e => { e.preventDefault(); (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>('button')?.focus(); }}>
+        <DialogContent
+          aria-describedby={undefined}
+          className="sk-catalog sk-image-lightbox w-[calc(100vw-16px)] max-w-[900px] overflow-hidden rounded-2xl bg-card p-0 sm:rounded-2xl"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).querySelector<HTMLButtonElement>("button")?.focus();
+          }}
+        >
           <DialogTitle className="sr-only">{alt}</DialogTitle>
-          {open ? (
-            <ZoomSurface src={src} alt={alt} onDismiss={dismiss} />
-          ) : null}
+          {open ? <ZoomSurface src={src} alt={alt} onDismiss={dismiss} /> : null}
         </DialogContent>
       </Dialog>
     </>

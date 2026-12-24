@@ -72,12 +72,18 @@ export const listAccounts = createServerFn({ method: "GET" })
       .select("user_id, created_by");
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: modes } = await (supabaseAdmin.from("dealer_price_modes" as any) as any).select("user_id, mode");
-    const modeOf = new Map<string, string>(((modes ?? []) as { user_id: string; mode: string }[]).map((m) => [m.user_id, m.mode]));
+    const { data: modes } = await (supabaseAdmin.from("dealer_price_modes" as any) as any).select(
+      "user_id, mode",
+    );
+    const modeOf = new Map<string, string>(
+      ((modes ?? []) as { user_id: string; mode: string }[]).map((m) => [m.user_id, m.mode]),
+    );
     const ownerOf = new Map((owners ?? []).map((o) => [o.user_id, o.created_by]));
     // Đại lý cấp 1 đã có link / thông tin tư vấn hay chưa (chỉ đọc).
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data: profiles } = await (supabaseAdmin.from("dealer_profiles" as any) as any).select("user_id");
+    const { data: profiles } = await (supabaseAdmin.from("dealer_profiles" as any) as any).select(
+      "user_id",
+    );
     const hasProfile = new Set(((profiles ?? []) as { user_id: string }[]).map((p) => p.user_id));
 
     return data.users
@@ -285,8 +291,7 @@ export const setAccountRole = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const actor = await getManager(context as unknown as Ctx);
     if (!isFull(actor)) throw new Error("Chỉ quản trị viên mới được đổi vai trò tài khoản.");
-    if (data.userId === actor.userId)
-      throw new Error("Không thể tự đổi vai trò của chính mình.");
+    if (data.userId === actor.userId) throw new Error("Không thể tự đổi vai trò của chính mình.");
     // Manager không được gán hoặc chỉnh vai trò Admin (chống leo thang quyền).
     if (!actor.isAdmin && data.role === "admin")
       throw new Error("Chỉ Admin mới cấp được quyền Admin.");
@@ -308,10 +313,10 @@ export const setAccountRole = createServerFn({ method: "POST" })
         : data.role === "manager"
           ? ["manager"]
           : data.role === "dealer1"
-          ? ["dealer1", "price_viewer"]
-          : data.role === "dealer"
-            ? ["price_viewer"]
-            : [];
+            ? ["dealer1", "price_viewer"]
+            : data.role === "dealer"
+              ? ["price_viewer"]
+              : [];
 
     const { error: dErr } = await supabaseAdmin
       .from("user_roles")
@@ -330,7 +335,6 @@ export const setAccountRole = createServerFn({ method: "POST" })
     }
     return { ok: true as const };
   });
-
 
 export const deleteAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

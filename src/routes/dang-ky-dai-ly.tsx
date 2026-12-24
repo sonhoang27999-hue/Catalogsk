@@ -63,7 +63,10 @@ function DealerSignupPage() {
       toast.error(parsed.error.issues[0]?.message ?? "Thông tin chưa hợp lệ.");
       return;
     }
-    const passwordProblem = dealerPasswordProblem(normalizeUsername(parsed.data.username), password);
+    const passwordProblem = dealerPasswordProblem(
+      normalizeUsername(parsed.data.username),
+      password,
+    );
     if (passwordProblem) {
       toast.error(passwordProblem);
       return;
@@ -95,9 +98,9 @@ function DealerSignupPage() {
           <h2 className="text-xl font-bold">Đã gửi đăng ký</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Tài khoản của bạn đã được tạo. Đăng nhập với tên đăng nhập{" "}
-            <span className="text-foreground">{normalizeUsername(username)}</span> và mật khẩu
-            bạn vừa đặt. Giá nhập sẽ hiển thị sau khi hồ sơ được duyệt; chúng tôi sẽ liên hệ qua số điện thoại{" "}
-            <span className="text-foreground">{phone}</span>.
+            <span className="text-foreground">{normalizeUsername(username)}</span> và mật khẩu bạn
+            vừa đặt. Giá nhập sẽ hiển thị sau khi hồ sơ được duyệt; chúng tôi sẽ liên hệ qua số điện
+            thoại <span className="text-foreground">{phone}</span>.
           </p>
 
           <Button className="mt-6" onClick={() => navigate({ to: "/" })}>
@@ -140,9 +143,7 @@ function DealerSignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
-              Tối thiểu 8 ký tự, khác tên đăng nhập.
-            </p>
+            <p className="text-xs text-muted-foreground">Tối thiểu 8 ký tự, khác tên đăng nhập.</p>
           </div>
 
           <div className="space-y-1.5">

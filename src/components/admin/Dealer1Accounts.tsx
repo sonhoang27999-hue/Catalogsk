@@ -31,9 +31,7 @@ export function Dealer1Accounts() {
           <DialogTitle className="flex items-center gap-2 text-base">
             <Users className="size-4" /> Tài khoản đại lý của bạn
           </DialogTitle>
-          <DialogDescription>
-            Tạo và quản lý các tài khoản đại lý do bạn tạo ra.
-          </DialogDescription>
+          <DialogDescription>Tạo và quản lý các tài khoản đại lý do bạn tạo ra.</DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto pr-1">

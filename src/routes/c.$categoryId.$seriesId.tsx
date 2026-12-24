@@ -18,12 +18,7 @@ import { ProductPrice } from "@/components/ProductPrice";
 import { ProductListNote } from "@/components/ProductListNote";
 import { productDetailUrl } from "@/lib/carPage";
 import { withCatalogSource } from "@/lib/catalogSource";
-import {
-  DETAIL_LINK_LABEL,
-  PRICE_NOTE,
-  seriesDescription,
-  seriesTitle,
-} from "@/lib/catalogCopy";
+import { DETAIL_LINK_LABEL, PRICE_NOTE, seriesDescription, seriesTitle } from "@/lib/catalogCopy";
 import { ProductActions } from "@/components/catalog/WorkflowProvider";
 import { ProductMedia } from "@/components/catalog/ProductMedia";
 import { PageSkeleton } from "@/components/CatalogSkeleton";
@@ -84,9 +79,7 @@ function SeriesPage() {
       <RememberVehicle path={`/c/${params.categoryId}/${params.seriesId}`} name={series.name} />
       <PageHeader title={series.name} captureProducts={products} />
       {products.length > 0 ? (
-        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">
-          {PRICE_NOTE}
-        </p>
+        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">{PRICE_NOTE}</p>
       ) : null}
 
       <div className="sk-product-list space-y-6 p-3 pb-8">
@@ -156,7 +149,6 @@ function SeriesPage() {
             Chưa có sản phẩm cho {series.name}.
           </p>
         ) : null}
-
       </div>
 
       <ImmersiveSection

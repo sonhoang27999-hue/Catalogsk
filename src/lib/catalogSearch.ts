@@ -14,7 +14,13 @@ export function rememberSearch(current: string[], term: string) {
   if (term.trim().length < 2) return current;
   return recentSearches([term, ...current]);
 }
-const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLocaleLowerCase("vi");
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLocaleLowerCase("vi");
 export function searchTextParts(text: string, query: string): { text: string; match: boolean }[] {
   const needle = fold(query.trim());
   if (!needle) return [{ text, match: false }];

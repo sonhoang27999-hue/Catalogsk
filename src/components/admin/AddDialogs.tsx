@@ -329,11 +329,27 @@ export function AddProductDialog({
     mutationFn: async (vars: { keepOpen: boolean }) => {
       let checkModel = modelDbId;
       if (!checkModel && seriesDbId) {
-        const { data, error } = await supabase.from("models").select("id").eq("series_id", seriesDbId).order("sort").limit(1).maybeSingle();
+        const { data, error } = await supabase
+          .from("models")
+          .select("id")
+          .eq("series_id", seriesDbId)
+          .order("sort")
+          .limit(1)
+          .maybeSingle();
         if (error) throw new Error(error.message);
         checkModel = data?.id;
       }
-      const warnings = await checkProduct({name: form.name, price: num(form.price), sale_price: form.salePrice.trim() ? num(form.salePrice) : null, image_url: form.imageUrl, video_url: form.videoUrl, detail_url: form.detailUrl, model_id: checkModel, node_id: nodeDbId, category_id: categoryDbId});
+      const warnings = await checkProduct({
+        name: form.name,
+        price: num(form.price),
+        sale_price: form.salePrice.trim() ? num(form.salePrice) : null,
+        image_url: form.imageUrl,
+        video_url: form.videoUrl,
+        detail_url: form.detailUrl,
+        model_id: checkModel,
+        node_id: nodeDbId,
+        category_id: categoryDbId,
+      });
       if (!confirmWarnings(warnings)) throw new Error("Đã hủy lưu.");
       let target: Record<string, string> = {};
       if (nodeDbId) {

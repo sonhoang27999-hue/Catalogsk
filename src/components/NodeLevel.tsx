@@ -28,14 +28,29 @@ import { withCatalogSource } from "@/lib/catalogSource";
 import { DETAIL_LINK_LABEL, PRICE_NOTE } from "@/lib/catalogCopy";
 import { ProductFilter } from "@/components/catalog/ProductFilter";
 import { Button } from "@/components/ui/button";
-import { activeProductFilterCount, applyProductFilters, buildProductFacets, canShowProductFilter, emptyProductFilters, type ProductFilters } from "@/lib/productFilter";
+import {
+  activeProductFilterCount,
+  applyProductFilters,
+  buildProductFacets,
+  canShowProductFilter,
+  emptyProductFilters,
+  type ProductFilters,
+} from "@/lib/productFilter";
 
 export function NodeLevel(props: NodeLevelProps) {
-  return <NodeLevelContent key={`${props.categoryId}:${props.parentNodeId ?? 'root'}`} {...props} />;
+  return (
+    <NodeLevelContent key={`${props.categoryId}:${props.parentNodeId ?? "root"}`} {...props} />
+  );
 }
 
 type NodeLevelProps = {
-  categoryId: string; categoryDbId: string; parentNodeId: string | null; parentName: string; childLabel: string; nodes: CatalogNode[]; products: Product[];
+  categoryId: string;
+  categoryDbId: string;
+  parentNodeId: string | null;
+  parentName: string;
+  childLabel: string;
+  nodes: CatalogNode[];
+  products: Product[];
 };
 
 function NodeLevelContent({
@@ -73,7 +88,10 @@ function NodeLevelContent({
   const [filters, setFilters] = useState<ProductFilters>(emptyProductFilters);
   const facets = useMemo(() => buildProductFacets(products), [products]);
   const filtering = !isAdmin && activeProductFilterCount(filters) > 0;
-  const visibleProducts = useMemo(() => filtering ? applyProductFilters(products, filters) : products, [products,filters,filtering]);
+  const visibleProducts = useMemo(
+    () => (filtering ? applyProductFilters(products, filters) : products),
+    [products, filters, filtering],
+  );
   const showFilter = canShowProductFilter(products, isAdmin, facets);
   const showJump = canShowProductJump(visibleProducts.length, isAdmin);
   const applyFilters = (next: ProductFilters) => {
@@ -81,7 +99,13 @@ function NodeLevelContent({
     // Schedule after commit; never scroll if the list is already on screen.
     requestAnimationFrame(() => {
       const list = listRef.current;
-      if (list && list.getBoundingClientRect().top < 0) list.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+      if (list && list.getBoundingClientRect().top < 0)
+        list.scrollIntoView({
+          block: "start",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
     });
   };
 
@@ -89,9 +113,7 @@ function NodeLevelContent({
     <div className="pb-8">
       {showJump ? <ProductJumpNav products={visibleProducts} listRef={listRef} /> : null}
       {products.length > 0 ? (
-        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">
-          {PRICE_NOTE}
-        </p>
+        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">{PRICE_NOTE}</p>
       ) : null}
       {isAdmin ? (
         <div className="pt-3">
@@ -108,14 +130,14 @@ function NodeLevelContent({
                 className="sk-edge sk-shimmer overflow-hidden rounded-lg"
               >
                 <span className="sk-loading-frame relative block aspect-square overflow-hidden">
-                <SmartImage
-                  src={n.image}
-                  alt={n.name}
-                  size="thumb"
-                  sizes="33vw"
-                  className="aspect-square w-full rounded-t-lg object-contain p-2"
-                />
-                <span aria-hidden="true" className="sk-loading-sweep" />
+                  <SmartImage
+                    src={n.image}
+                    alt={n.name}
+                    size="thumb"
+                    sizes="33vw"
+                    className="aspect-square w-full rounded-t-lg object-contain p-2"
+                  />
+                  <span aria-hidden="true" className="sk-loading-sweep" />
                 </span>
                 <p className="px-1 py-2 text-center text-xs leading-snug font-semibold text-foreground">
                   {n.name}
@@ -140,10 +162,25 @@ function NodeLevelContent({
         </div>
       ) : null}
 
-      {showFilter ? <ProductFilter products={products} facets={facets} applied={filters} shown={visibleProducts.length} onApply={applyFilters} /> : null}
-      <div ref={listRef} className={`sk-product-list sk-filter-list space-y-6 px-3 pb-3${filtering ? ' sk-filtered-list' : ''}`}>
+      {showFilter ? (
+        <ProductFilter
+          products={products}
+          facets={facets}
+          applied={filters}
+          shown={visibleProducts.length}
+          onApply={applyFilters}
+        />
+      ) : null}
+      <div
+        ref={listRef}
+        className={`sk-product-list sk-filter-list space-y-6 px-3 pb-3${filtering ? " sk-filtered-list" : ""}`}
+      >
         {visibleProducts.map((p, i) => (
-          <div key={p.id} data-jump-product={p.id} className={`sk-reveal space-y-2${showJump ? ' sk-jump-target' : ''}`}>
+          <div
+            key={p.id}
+            data-jump-product={p.id}
+            className={`sk-reveal space-y-2${showJump ? " sk-jump-target" : ""}`}
+          >
             <div className="sk-edge sk-product-card block overflow-hidden rounded-lg">
               <div className="bg-secondary px-3 py-3">
                 <h2 className="text-xl leading-snug font-bold text-foreground">{p.name}</h2>
@@ -203,7 +240,18 @@ function NodeLevelContent({
           </div>
         ))}
 
-        {filtering && visibleProducts.length === 0 ? <div className="py-8 text-center"><p className="text-sm text-muted-foreground">Không có sản phẩm phù hợp với bộ lọc</p><Button variant="secondary" className="mt-3 min-h-11" onClick={() => applyFilters(emptyProductFilters())}>Xoá lọc</Button></div> : null}
+        {filtering && visibleProducts.length === 0 ? (
+          <div className="py-8 text-center">
+            <p className="text-sm text-muted-foreground">Không có sản phẩm phù hợp với bộ lọc</p>
+            <Button
+              variant="secondary"
+              className="mt-3 min-h-11"
+              onClick={() => applyFilters(emptyProductFilters())}
+            >
+              Xoá lọc
+            </Button>
+          </div>
+        ) : null}
 
         {products.length === 0 && nodes.length === 0 && !isAdmin ? (
           <p className="py-8 text-center text-sm text-muted-foreground">

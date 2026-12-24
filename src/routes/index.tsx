@@ -71,18 +71,32 @@ function Home() {
   // Tìm kiếm chạy ở database: chờ 300ms sau khi ngừng gõ, tối thiểu 2 ký tự.
   // React Query tự huỷ/bỏ qua kết quả cũ theo query key nên không hiện dữ liệu lỗi thời.
   const debouncedQuery = useDebouncedValue(query, 300);
-  const { data: searchData, isFetching: isSearching, isError: searchFailed } = useQuery(
-    searchQueryOptions(debouncedQuery),
-  );
+  const {
+    data: searchData,
+    isFetching: isSearching,
+    isError: searchFailed,
+  } = useQuery(searchQueryOptions(debouncedQuery));
   const results = query.trim() === debouncedQuery.trim() ? (searchData ?? []) : [];
   const tooShort = query.trim().length > 0 && query.trim().length < SEARCH_MIN_LENGTH;
 
   return (
     <div>
       <HomeBanner />
-      <div ref={headerRef} data-scroll-hidden={hidden} className="sk-scroll-header sk-glass sticky top-0 z-20 flex items-center gap-2 px-3 py-3">
+      <div
+        ref={headerRef}
+        data-scroll-hidden={hidden}
+        className="sk-scroll-header sk-glass sticky top-0 z-20 flex items-center gap-2 px-3 py-3"
+      >
         <div className="min-w-0 flex-1">
-          <HomeSearch value={query} onChange={setQuery} categories={categories} results={results} loading={isSearching || query.trim() !== debouncedQuery.trim()} tooShort={tooShort} failed={searchFailed} />
+          <HomeSearch
+            value={query}
+            onChange={setQuery}
+            categories={categories}
+            results={results}
+            loading={isSearching || query.trim() !== debouncedQuery.trim()}
+            tooShort={tooShort}
+            failed={searchFailed}
+          />
         </div>
         <HeaderMenu />
       </div>
@@ -107,74 +121,74 @@ function Home() {
         <ChevronRight className="ml-auto size-4 shrink-0 text-muted-foreground" />
       </Link>
 
-          <div className="flex items-end justify-between gap-3 px-4 pt-7 pb-3">
-            <h2
-              className="sk-gradient-text sk-title-sweep w-fit text-xl min-[400px]:text-2xl font-bold"
-              data-text="Danh mục Sản phẩm"
-              style={{ "--sk-sweep-delay": "2.8s" } as CSSProperties}
+      <div className="flex items-end justify-between gap-3 px-4 pt-7 pb-3">
+        <h2
+          className="sk-gradient-text sk-title-sweep w-fit text-xl min-[400px]:text-2xl font-bold"
+          data-text="Danh mục Sản phẩm"
+          style={{ "--sk-sweep-delay": "2.8s" } as CSSProperties}
+        >
+          Danh mục Sản phẩm
+        </h2>
+        <span className="shrink-0 pb-1 text-xs text-muted-foreground">
+          {categories.length} danh mục
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 items-start gap-4 px-3 py-4 sm:grid-cols-3 lg:grid-cols-4">
+        {categories.map((c, tileIndex) => (
+          <div key={c.id} className="sk-reveal flex flex-col items-center gap-1">
+            <Link
+              to="/c/$categoryId"
+              params={{ categoryId: c.id }}
+              className="flex w-full flex-col items-center gap-1.5"
             >
-              Danh mục Sản phẩm
-            </h2>
-            <span className="shrink-0 pb-1 text-xs text-muted-foreground">
-              {categories.length} danh mục
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 items-start gap-4 px-3 py-4 sm:grid-cols-3 lg:grid-cols-4">
-            {categories.map((c, tileIndex) => (
-              <div key={c.id} className="sk-reveal flex flex-col items-center gap-1">
-                <Link
-                  to="/c/$categoryId"
-                  params={{ categoryId: c.id }}
-                  className="flex w-full flex-col items-center gap-1.5"
-                >
-                  <span className="sk-edge sk-brand-tile sk-shimmer sk-loading-frame relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg text-brand">
-                    {c.image && /^https?:\/\//.test(c.image) ? (
-                      <SmartImage
-                        src={c.image}
-                        alt={c.name}
-                        size="thumb"
-                        sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 240px"
-                        // 2 hàng đầu nằm trong viewport ngay khi mở trang → tải sớm cho rõ nét
-                        eager={tileIndex < 4}
-                        fallbackContent={<Car className="size-12 text-brand" />}
-                        className="size-full object-contain p-6"
-                      />
-                    ) : (
-                      <Car className="size-12" />
-                    )}
-                    <span aria-hidden="true" className="sk-loading-sweep" />
-                  </span>
-                  <span className="line-clamp-2 h-10 pt-1 text-center text-sm leading-5 font-semibold text-foreground">
-                    {c.name}
-                  </span>
-                </Link>
-                {isAdmin ? (
-                  <div className="flex items-center justify-center gap-1">
-                    <SortControls
-                      table="categories"
-                      ids={categories.map((x) => x.dbId)}
-                      index={categories.findIndex((x) => x.id === c.id)}
-                    />
-                    <EditButton
-                      kind="category"
-                      id={c.dbId}
-                      values={{
-                        name: c.name,
-                        icon: c.icon,
-                        imageUrl: externalImage(c.image),
-                        layout: c.layout,
-                      }}
-                    />
-                    <DeleteButton table="categories" id={c.dbId} name={c.name} warnChildren />
-                  </div>
-                ) : null}
+              <span className="sk-edge sk-brand-tile sk-shimmer sk-loading-frame relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg text-brand">
+                {c.image && /^https?:\/\//.test(c.image) ? (
+                  <SmartImage
+                    src={c.image}
+                    alt={c.name}
+                    size="thumb"
+                    sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 240px"
+                    // 2 hàng đầu nằm trong viewport ngay khi mở trang → tải sớm cho rõ nét
+                    eager={tileIndex < 4}
+                    fallbackContent={<Car className="size-12 text-brand" />}
+                    className="size-full object-contain p-6"
+                  />
+                ) : (
+                  <Car className="size-12" />
+                )}
+                <span aria-hidden="true" className="sk-loading-sweep" />
+              </span>
+              <span className="line-clamp-2 h-10 pt-1 text-center text-sm leading-5 font-semibold text-foreground">
+                {c.name}
+              </span>
+            </Link>
+            {isAdmin ? (
+              <div className="flex items-center justify-center gap-1">
+                <SortControls
+                  table="categories"
+                  ids={categories.map((x) => x.dbId)}
+                  index={categories.findIndex((x) => x.id === c.id)}
+                />
+                <EditButton
+                  kind="category"
+                  id={c.dbId}
+                  values={{
+                    name: c.name,
+                    icon: c.icon,
+                    imageUrl: externalImage(c.image),
+                    layout: c.layout,
+                  }}
+                />
+                <DeleteButton table="categories" id={c.dbId} name={c.name} warnChildren />
               </div>
-            ))}
-            {isAdmin ? <AddTile label="Thêm Hãng Xe" onClick={() => setAddOpen(true)} /> : null}
+            ) : null}
           </div>
+        ))}
+        {isAdmin ? <AddTile label="Thêm Hãng Xe" onClick={() => setAddOpen(true)} /> : null}
+      </div>
 
-          {isAdmin ? <AddCategoryDialog open={addOpen} onOpenChange={setAddOpen} /> : null}
+      {isAdmin ? <AddCategoryDialog open={addOpen} onOpenChange={setAddOpen} /> : null}
     </div>
   );
 }

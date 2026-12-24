@@ -32,21 +32,32 @@ export type CaptureProduct = SheetProduct & { dbId: string; dealerPrice?: number
 /** Đang lọc thì chỉ lấy sản phẩm còn hiện trên trang. */
 const shownProducts = (products: SheetProduct[]) => {
   const shown = new Set(
-    [...document.querySelectorAll<HTMLElement>("[data-jump-product]")].map((el) => el.dataset["jumpProduct"]),
+    [...document.querySelectorAll<HTMLElement>("[data-jump-product]")].map(
+      (el) => el.dataset["jumpProduct"],
+    ),
   );
   const kept = products.filter((p) => shown.has(p.id));
   return kept.length ? kept : products;
 };
 
 /** Gom cả trang sản phẩm vào một ảnh. Máy tính tải về ngay; điện thoại mở khung xem để lưu/chia sẻ. */
-export function ScreenshotButton({ title, products }: { title: string; products: CaptureProduct[] }) {
+export function ScreenshotButton({
+  title,
+  products,
+}: {
+  title: string;
+  products: CaptureProduct[];
+}) {
   const { ready, canViewDealerPrice, priceMode } = useAdmin();
   // Cùng danh sách id với trang nên dùng chung dữ liệu đã tải, không gọi thêm mạng.
   const ids = products.map((p) => p.dbId);
   const dealerPrices = useDealerPrices(canViewDealerPrice, ids);
   const dealerPricesVat = useDealerPrices(canViewDealerPrice, ids, "vat");
   const fetching = useIsFetching({ queryKey: catalogKeys.dealerPrices }) > 0;
-  const latest = useRef<{ pending: boolean; products: SheetProduct[] }>({ pending: true, products });
+  const latest = useRef<{ pending: boolean; products: SheetProduct[] }>({
+    pending: true,
+    products,
+  });
   latest.current = {
     pending: !ready || (canViewDealerPrice && fetching),
     products: products.map((p) => ({
@@ -63,9 +74,12 @@ export function ScreenshotButton({ title, products }: { title: string; products:
   const [shot, setShot] = useState<Shot | null>(null);
   const [open, setOpen] = useState(false);
 
-  useEffect(() => () => {
-    if (shot) URL.revokeObjectURL(shot.url);
-  }, [shot]);
+  useEffect(
+    () => () => {
+      if (shot) URL.revokeObjectURL(shot.url);
+    },
+    [shot],
+  );
 
   const capture = async () => {
     if (busy.current) return;
@@ -73,14 +87,17 @@ export function ScreenshotButton({ title, products }: { title: string; products:
     const id = toast.loading("Đang tạo ảnh cả trang…");
     try {
       // Bấm ngay khi trang vừa mở: chờ quyền và giá nhập tải xong để ảnh không thiếu giá.
-      for (let i = 0; latest.current.pending && i < 50; i++) await new Promise((done) => setTimeout(done, 200));
+      for (let i = 0; latest.current.pending && i < 50; i++)
+        await new Promise((done) => setTimeout(done, 200));
       if (latest.current.pending) throw new Error("Chưa tải xong giá. Bạn thử lại sau giây lát.");
       const list = shownProducts(latest.current.products);
       const hasDealerPrice = list.some((p) => p.dealerLines?.length);
       const { blob, width, height, missing } = await drawProductSheet(title, list, (done, total) =>
         toast.loading(`Đang tải ảnh sản phẩm ${done}/${total}…`, { id }),
       );
-      const file = new File([blob], sheetFileName(window.location.pathname, new Date()), { type: blob.type });
+      const file = new File([blob], sheetFileName(window.location.pathname, new Date()), {
+        type: blob.type,
+      });
       const next = { file, url: URL.createObjectURL(blob), width, height };
       setShot(next);
       if (window.matchMedia("(pointer: coarse)").matches) {
@@ -89,9 +106,13 @@ export function ScreenshotButton({ title, products }: { title: string; products:
         setOpen(true);
       } else {
         download(next);
-        toast.success("Đã tải ảnh cả trang", { id, description: "Gửi Zalo nhớ chọn HD để ảnh nét nhất." });
+        toast.success("Đã tải ảnh cả trang", {
+          id,
+          description: "Gửi Zalo nhớ chọn HD để ảnh nét nhất.",
+        });
       }
-      if (hasDealerPrice) toast.info("Ảnh này có giá nhập", { description: "Chỉ gửi nội bộ, đừng gửi cho khách." });
+      if (hasDealerPrice)
+        toast.info("Ảnh này có giá nhập", { description: "Chỉ gửi nội bộ, đừng gửi cho khách." });
       if (missing.length)
         toast.warning(`Ảnh thiếu hình của: ${missing.join(", ")}`, {
           description: "File ảnh đã bị xoá, chưa mở công khai hoặc mạng bị chặn.",
@@ -144,7 +165,8 @@ export function ScreenshotButton({ title, products }: { title: string; products:
                 className="h-11 flex-1"
                 onClick={() => {
                   navigator.share({ files: [shot.file] }).catch((error: Error) => {
-                    if (error.name !== "AbortError") toast.error("Không mở được bảng chia sẻ. Hãy dùng nút Tải về.");
+                    if (error.name !== "AbortError")
+                      toast.error("Không mở được bảng chia sẻ. Hãy dùng nút Tải về.");
                   });
                 }}
               >

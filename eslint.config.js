@@ -6,7 +6,8 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  // public/draco: thư viện giải nén 3D đã nén sẵn của bên thứ ba, không phải mã của dự án
+  { ignores: ["dist", ".output", ".vinxi", "public/draco"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

@@ -18,7 +18,15 @@ function ZoomSurface({ src, alt, onDismiss }: { src: string; alt: string; onDism
   );
 }
 
-export function PhotoZoom({ src, zoomSrc, alt }: { src: string | undefined; zoomSrc?: string | undefined; alt: string }) {
+export function PhotoZoom({
+  src,
+  zoomSrc,
+  alt,
+}: {
+  src: string | undefined;
+  zoomSrc?: string | undefined;
+  alt: string;
+}) {
   const [open, setOpen] = useState(false);
   const dismiss = useCallback(() => setOpen(false), []);
   if (!src) return null;

@@ -69,7 +69,12 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * Cường độ & sắc độ của vùng LED thứ `index` (trong `count` vùng) tại thời điểm `t` giây.
  * Trả về hệ số độ sáng 0..1 và độ lệch màu (hue 0..1, chỉ dùng cho rainbow).
  */
-export function ledFrame(effect: LedEffect, t: number, index: number, count: number): { level: number; hue: number | null } {
+export function ledFrame(
+  effect: LedEffect,
+  t: number,
+  index: number,
+  count: number,
+): { level: number; hue: number | null } {
   const n = Math.max(1, count);
   switch (effect) {
     case "breathing":
@@ -88,7 +93,11 @@ export function ledFrame(effect: LedEffect, t: number, index: number, count: num
 
 /** Gợi ý vùng LED: material có tag `sklightLed`/`led` trong extras glTF hoặc tên bắt đầu bằng LED. */
 export function isTaggedLed(name: string, extras: Record<string, unknown> | undefined): boolean {
-  if (extras && (extras["sklightLed"] === true || extras["led"] === true || extras["sklight_led"] === true)) return true;
+  if (
+    extras &&
+    (extras["sklightLed"] === true || extras["led"] === true || extras["sklight_led"] === true)
+  )
+    return true;
   return /^led[_\-\s]/i.test(name);
 }
 
@@ -124,25 +133,35 @@ export function isEquirectangular(width: number, height: number): boolean {
 
 export type Check = { ok: boolean; error?: string; warning?: string };
 
-export function checkPanorama(file: { type: string; size: number }, width: number, height: number): Check {
+export function checkPanorama(
+  file: { type: string; size: number },
+  width: number,
+  height: number,
+): Check {
   if (!["image/jpeg", "image/webp"].includes(file.type))
     return { ok: false, error: "Ảnh 360° phải là JPEG hoặc WebP." };
-  if (file.size > LIMITS.panoramaMaxBytes)
-    return { ok: false, error: "Ảnh 360° tối đa 50MB." };
+  if (file.size > LIMITS.panoramaMaxBytes) return { ok: false, error: "Ảnh 360° tối đa 50MB." };
   if (!isEquirectangular(width, height))
     return {
       ok: false,
       error: `Ảnh ${width}×${height} không phải ảnh cầu 360° (cần tỉ lệ đúng 2:1). Ảnh panorama ngang chụp bằng chế độ Pano của điện thoại không dùng được.`,
     };
   if (width < LIMITS.panoramaMinWidth)
-    return { ok: false, error: `Ảnh quá nhỏ (${width}px). Cần tối thiểu ${LIMITS.panoramaMinWidth}px chiều ngang.` };
+    return {
+      ok: false,
+      error: `Ảnh quá nhỏ (${width}px). Cần tối thiểu ${LIMITS.panoramaMinWidth}px chiều ngang.`,
+    };
   if (width < LIMITS.panoramaRecommendedWidth)
-    return { ok: true, warning: "Ảnh hơi nhỏ, khi phóng to có thể mờ. Nên dùng ảnh từ 4096px trở lên." };
+    return {
+      ok: true,
+      warning: "Ảnh hơi nhỏ, khi phóng to có thể mờ. Nên dùng ảnh từ 4096px trở lên.",
+    };
   return { ok: true };
 }
 
 export function checkModelFile(file: { name: string; size: number }): Check {
-  if (!/\.glb$/i.test(file.name)) return { ok: false, error: "Mô hình 3D phải là file .glb (glTF nhị phân)." };
+  if (!/\.glb$/i.test(file.name))
+    return { ok: false, error: "Mô hình 3D phải là file .glb (glTF nhị phân)." };
   if (file.size > LIMITS.modelMaxBytes) return { ok: false, error: "File 3D tối đa 50MB." };
   return { ok: true };
 }
@@ -155,29 +174,49 @@ export function checkPhotoFile(file: { type: string; size: number }): Check {
 }
 
 export function checkAudioFile(file: { name: string; type: string; size: number }): Check {
-  const ok = ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/aac"].includes(file.type) || /\.(mp3|m4a)$/i.test(file.name);
+  const ok =
+    ["audio/mpeg", "audio/mp3", "audio/mp4", "audio/x-m4a", "audio/aac"].includes(file.type) ||
+    /\.(mp3|m4a)$/i.test(file.name);
   if (!ok) return { ok: false, error: "File giọng nói phải là MP3 hoặc M4A." };
-  if (file.size > LIMITS.audioMaxBytes) return { ok: false, error: "File giọng nói tối đa 5MB (khoảng 3–5 phút)." };
+  if (file.size > LIMITS.audioMaxBytes)
+    return { ok: false, error: "File giọng nói tối đa 5MB (khoảng 3–5 phút)." };
   return { ok: true };
 }
 
 /**
  * Bản nháp lời giới thiệu để admin sửa rồi thu âm: tên xe, số sản phẩm đã lắp, tên từng sản phẩm, màu LED trong ảnh.
  */
-export function draftNarration(targetName: string, productNames: string[], ledTag?: string | null): string {
+export function draftNarration(
+  targetName: string,
+  productNames: string[],
+  ledTag?: string | null,
+): string {
   const names = [...new Set(productNames.map((n) => n.trim()).filter(Boolean))];
-  const led = PANO_LED_TAGS.find((t) => t.id === ledTag)?.label.replace(/\s*\(.*\)$/, "").toLowerCase();
-  const parts = [`Đây là nội thất ${targetName.trim() || "xe"} đã lắp đèn LED của SK Ambient Light.`];
+  const led = PANO_LED_TAGS.find((t) => t.id === ledTag)
+    ?.label.replace(/\s*\(.*\)$/, "")
+    .toLowerCase();
+  const parts = [
+    `Đây là nội thất ${targetName.trim() || "xe"} đã lắp đèn LED của SK Ambient Light.`,
+  ];
   if (names.length === 1) parts.push(`Xe lắp sản phẩm ${names[0]}.`);
-  else if (names.length > 1) parts.push(`Xe lắp ${names.length} sản phẩm, gồm: ${names.join(", ")}.`);
-  if (led) parts.push(led === "đa màu" ? "Trong ảnh, đèn đang ở chế độ đa màu." : `Trong ảnh, đèn đang để màu ${led}.`);
-  parts.push("Bạn kéo hoặc vuốt để xoay nhìn quanh cabin, chụm hai ngón để phóng to từng chi tiết.");
+  else if (names.length > 1)
+    parts.push(`Xe lắp ${names.length} sản phẩm, gồm: ${names.join(", ")}.`);
+  if (led)
+    parts.push(
+      led === "đa màu"
+        ? "Trong ảnh, đèn đang ở chế độ đa màu."
+        : `Trong ảnh, đèn đang để màu ${led}.`,
+    );
+  parts.push(
+    "Bạn kéo hoặc vuốt để xoay nhìn quanh cabin, chụm hai ngón để phóng to từng chi tiết.",
+  );
   return parts.join(" ").slice(0, LIMITS.narrationMaxChars);
 }
 
 export function checkVideoFile(file: { type: string; size: number }): Check {
   if (file.type !== "video/mp4") return { ok: false, error: "Video tải lên phải là MP4." };
-  if (file.size > LIMITS.videoMaxBytes) return { ok: false, error: "Video tối đa 50MB. Video dài hãy dán link YouTube." };
+  if (file.size > LIMITS.videoMaxBytes)
+    return { ok: false, error: "Video tối đa 50MB. Video dài hãy dán link YouTube." };
   return { ok: true };
 }
 
@@ -185,7 +224,10 @@ export function checkVideoFile(file: { type: string; size: number }): Check {
  * Góc nhìn dọc (độ) của ảnh 360° theo dáng khung. Khung dọc (điện thoại cầm đứng, toàn màn hình)
  * phải hẹp hơn, nếu không mép trên và dưới bị kéo giãn rất rõ.
  */
-export function panoFovLimits(width: number, height: number): { initial: number; max: number; portrait: boolean } {
+export function panoFovLimits(
+  width: number,
+  height: number,
+): { initial: number; max: number; portrait: boolean } {
   const portrait = height > width * 1.1;
   return portrait ? { initial: 70, max: 80, portrait } : { initial: 95, max: 110, portrait };
 }
@@ -231,10 +273,16 @@ export const LINK_PANORAMA_MAX_WIDTH = 8192;
 export const DRIVE_PANORAMA_MAX_WIDTH = 12000;
 
 /** Link trỏ thẳng tới file giọng nói; Google Drive chặn trình duyệt phát âm thanh từ trang khác nên không dùng được. */
-export function checkAudioLink(input: string): { ok: true; url: string } | { ok: false; error: string } {
+export function checkAudioLink(
+  input: string,
+): { ok: true; url: string } | { ok: false; error: string } {
   const raw = input.trim();
   if (driveFileId(raw))
-    return { ok: false, error: "Google Drive không cho phát file âm thanh từ trang web. Hãy tải file lên bằng nút bên dưới, hoặc dùng link trỏ thẳng tới file .mp3." };
+    return {
+      ok: false,
+      error:
+        "Google Drive không cho phát file âm thanh từ trang web. Hãy tải file lên bằng nút bên dưới, hoặc dùng link trỏ thẳng tới file .mp3.",
+    };
   let url: URL | null = null;
   try {
     url = /\s/.test(raw) ? null : new URL(raw);
@@ -242,7 +290,10 @@ export function checkAudioLink(input: string): { ok: true; url: string } | { ok:
     url = null;
   }
   if (!url || url.protocol !== "https:" || !/\.(mp3|m4a)$/i.test(url.pathname))
-    return { ok: false, error: "Link giọng nói phải bắt đầu bằng https:// và kết thúc bằng .mp3 hoặc .m4a." };
+    return {
+      ok: false,
+      error: "Link giọng nói phải bắt đầu bằng https:// và kết thúc bằng .mp3 hoặc .m4a.",
+    };
   return { ok: true, url: url.toString() };
 }
 
@@ -283,12 +334,19 @@ export function linkPanoWidth(meta: Record<string, unknown>): number {
  * Link ngoài: link chia sẻ Google Drive (đặt quyền "Bất kỳ ai có đường liên kết"), hoặc link https
  * trỏ thẳng tới tệp đúng đuôi của loại cảnh (Cloudflare R2, Bunny…).
  */
-export function checkMediaLink(kind: LinkKind, input: string): { ok: true; url: string } | { ok: false; error: string } {
+export function checkMediaLink(
+  kind: LinkKind,
+  input: string,
+): { ok: true; url: string } | { ok: false; error: string } {
   const raw = input.trim();
   const drive = driveFileId(raw);
   // Drive chỉ cho trang khác đọc ẢNH (qua bản thu nhỏ); tệp gốc như .glb bị chặn với trình duyệt.
   if (drive && kind === "model")
-    return { ok: false, error: "Google Drive không cho đọc file .glb từ trang web. Hãy dùng link trỏ thẳng tới file .glb (ví dụ Cloudflare R2)." };
+    return {
+      ok: false,
+      error:
+        "Google Drive không cho đọc file .glb từ trang web. Hãy dùng link trỏ thẳng tới file .glb (ví dụ Cloudflare R2).",
+    };
   if (drive) return { ok: true, url: `https://drive.google.com/file/d/${drive}/view` };
   let url: URL | null = null;
   try {
@@ -296,8 +354,16 @@ export function checkMediaLink(kind: LinkKind, input: string): { ok: true; url: 
   } catch {
     url = null;
   }
-  if (!url || url.protocol !== "https:") return { ok: false, error: "Link phải bắt đầu bằng https:// (link Google Drive hoặc link trỏ thẳng tới tệp)." };
-  if (!LINK_EXT[kind].re.test(url.pathname)) return { ok: false, error: `Link phải là link Google Drive hoặc kết thúc bằng ${LINK_EXT[kind].hint}.` };
+  if (!url || url.protocol !== "https:")
+    return {
+      ok: false,
+      error: "Link phải bắt đầu bằng https:// (link Google Drive hoặc link trỏ thẳng tới tệp).",
+    };
+  if (!LINK_EXT[kind].re.test(url.pathname))
+    return {
+      ok: false,
+      error: `Link phải là link Google Drive hoặc kết thúc bằng ${LINK_EXT[kind].hint}.`,
+    };
   return { ok: true, url: url.toString() };
 }
 
@@ -305,7 +371,11 @@ export function checkMediaLink(kind: LinkKind, input: string): { ok: true; url: 
  * Địa chỉ tệp của cảnh gắn link (meta.linkUrl); có link thì dùng link thay cho tệp tải lên.
  * Link Drive: ảnh lấy bản thu nhỏ theo `width` (mặc định 4096 cho ảnh 360°, 1600 cho ảnh thường).
  */
-export function sceneLink(kind: SceneKind, meta: Record<string, unknown>, width?: number): string | null {
+export function sceneLink(
+  kind: SceneKind,
+  meta: Record<string, unknown>,
+  width?: number,
+): string | null {
   if (kind !== "panorama" && kind !== "photo" && kind !== "model") return null;
   const raw = meta["linkUrl"];
   if (typeof raw !== "string" || !raw) return null;
@@ -313,7 +383,10 @@ export function sceneLink(kind: SceneKind, meta: Record<string, unknown>, width?
   if (!check.ok) return null;
   const drive = driveFileId(check.url);
   if (!drive) return check.url;
-  return driveImageUrl(drive, width ?? (kind === "panorama" ? LIMITS.panoramaDisplayWidth : LIMITS.photoDisplayWidth));
+  return driveImageUrl(
+    drive,
+    width ?? (kind === "panorama" ? LIMITS.panoramaDisplayWidth : LIMITS.photoDisplayWidth),
+  );
 }
 
 /** Một cảnh có đủ dữ liệu để khách xem hay không — thiếu thì không hiển thị. */
@@ -351,7 +424,10 @@ export function sanitizePanoHotspots(raw: unknown): PanoHotspot[] {
     const target = typeof o["targetSceneId"] === "string" ? (o["targetSceneId"] as string) : null;
     return [
       {
-        id: typeof o["id"] === "string" ? (o["id"] as string) : `${yaw.toFixed(3)}_${pitch.toFixed(3)}`,
+        id:
+          typeof o["id"] === "string"
+            ? (o["id"] as string)
+            : `${yaw.toFixed(3)}_${pitch.toFixed(3)}`,
         label: String(o["label"] ?? "").slice(0, 80),
         yaw,
         pitch: clamp(pitch, -Math.PI / 2, Math.PI / 2),
@@ -368,7 +444,8 @@ export function sanitizeModelHotspots(raw: unknown): ModelHotspot[] {
     if (!h || typeof h !== "object") return [];
     const o = h as Record<string, unknown>;
     const p = o["position"];
-    if (!Array.isArray(p) || p.length !== 3 || !p.every((n) => Number.isFinite(Number(n)))) return [];
+    if (!Array.isArray(p) || p.length !== 3 || !p.every((n) => Number.isFinite(Number(n))))
+      return [];
     return [
       {
         id: typeof o["id"] === "string" ? (o["id"] as string) : p.join("_"),
@@ -382,20 +459,31 @@ export function sanitizeModelHotspots(raw: unknown): ModelHotspot[] {
 export function sanitizeLedPreset(raw: unknown): LedPreset {
   const o = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const materials = Array.isArray(o["materials"])
-    ? (o["materials"] as unknown[]).filter((m): m is string => typeof m === "string" && m.length > 0)
+    ? (o["materials"] as unknown[]).filter(
+        (m): m is string => typeof m === "string" && m.length > 0,
+      )
     : [];
   const colors = Array.isArray(o["colors"])
-    ? (o["colors"] as unknown[]).filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))
+    ? (o["colors"] as unknown[]).filter(
+        (c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c),
+      )
     : [];
   const presets = Array.isArray(o["presets"])
     ? (o["presets"] as unknown[]).flatMap((p): LedScenePreset[] => {
         if (!p || typeof p !== "object") return [];
         const q = p as Record<string, unknown>;
-        const effect = (["static", "breathing", "chase", "rainbow"] as const).find((e) => e === q["effect"]) ?? "static";
-        const color = typeof q["color"] === "string" && HEX.test(q["color"]) ? q["color"] : "#bf5af2";
-        const zc = q["zoneColors"] && typeof q["zoneColors"] === "object" ? (q["zoneColors"] as Record<string, unknown>) : {};
+        const effect =
+          (["static", "breathing", "chase", "rainbow"] as const).find((e) => e === q["effect"]) ??
+          "static";
+        const color =
+          typeof q["color"] === "string" && HEX.test(q["color"]) ? q["color"] : "#bf5af2";
+        const zc =
+          q["zoneColors"] && typeof q["zoneColors"] === "object"
+            ? (q["zoneColors"] as Record<string, unknown>)
+            : {};
         const zoneColors: Record<string, string> = {};
-        for (const [k, v] of Object.entries(zc)) if (typeof v === "string" && HEX.test(v) && materials.includes(k)) zoneColors[k] = v;
+        for (const [k, v] of Object.entries(zc))
+          if (typeof v === "string" && HEX.test(v) && materials.includes(k)) zoneColors[k] = v;
         return [
           {
             id: typeof q["id"] === "string" ? q["id"] : String(Math.random()).slice(2, 10),
@@ -408,10 +496,22 @@ export function sanitizeLedPreset(raw: unknown): LedPreset {
         ];
       })
     : [];
-  return { materials, colors: colors.length ? colors : DEFAULT_LED_COLORS, presets: presets.slice(0, 12) };
+  return {
+    materials,
+    colors: colors.length ? colors : DEFAULT_LED_COLORS,
+    presets: presets.slice(0, 12),
+  };
 }
 
-export const DEFAULT_LED_COLORS = ["#bf5af2", "#ffffff", "#ff2d55", "#ff9500", "#ffd60a", "#30d158", "#0a84ff"];
+export const DEFAULT_LED_COLORS = [
+  "#bf5af2",
+  "#ffffff",
+  "#ff2d55",
+  "#ff9500",
+  "#ffd60a",
+  "#30d158",
+  "#0a84ff",
+];
 
 /** Màu LED thể hiện trong ẢNH THẬT của cảnh 360° (do admin gắn), ví dụ Tím / Purple. */
 export const PANO_LED_TAGS: { id: string; label: string; color: string }[] = [
@@ -434,7 +534,11 @@ export function matchLedMaterials(configured: string[], available: string[]): st
 }
 
 /** Kích thước thu gọn giữ tỉ lệ, không phóng to. */
-export function fitWidth(width: number, height: number, maxWidth: number): { width: number; height: number } {
+export function fitWidth(
+  width: number,
+  height: number,
+  maxWidth: number,
+): { width: number; height: number } {
   if (width <= maxWidth) return { width, height };
   return { width: maxWidth, height: Math.round((height * maxWidth) / width) };
 }
@@ -448,7 +552,10 @@ export const KIND_LABEL: Record<SceneKind, string> = {
 };
 
 /** Nút quản trị cho một cảnh: đã xuất bản luôn có "Ẩn"; có tệp mới thì thêm "Xuất bản bản mới". */
-export function sceneActions(status: SceneStatus, changed: boolean): { unpublish: boolean; publish: boolean; republish: boolean } {
+export function sceneActions(
+  status: SceneStatus,
+  changed: boolean,
+): { unpublish: boolean; publish: boolean; republish: boolean } {
   if (status === "published") return { unpublish: true, publish: false, republish: changed };
   return { unpublish: false, publish: true, republish: false };
 }
@@ -459,13 +566,22 @@ export type TaggedScene = { id: string; title: string; tag: string };
  * Chọn ảnh thật cho chip màu LED. Có tiêu đề (góc nhìn) → chỉ cảnh cùng góc + cùng màu, không có thì null
  * (chip bị khoá). Cảnh hiện tại không có tiêu đề → giữ fallback cũ: cảnh bất kỳ có màu đó.
  */
-export function pickSceneForTag(scenes: TaggedScene[], current: TaggedScene, tag: string): string | null {
-  if (current.title) return scenes.find((s) => s.tag === tag && s.title === current.title)?.id ?? null;
+export function pickSceneForTag(
+  scenes: TaggedScene[],
+  current: TaggedScene,
+  tag: string,
+): string | null {
+  if (current.title)
+    return scenes.find((s) => s.tag === tag && s.title === current.title)?.id ?? null;
   return scenes.find((s) => s.tag === tag)?.id ?? null;
 }
 
 /** Hotspot A → B: nếu A có màu LED và có cảnh cùng tiêu đề với B, cùng màu với A thì sang cảnh đó. */
-export function mapSceneForNavigation(scenes: TaggedScene[], fromId: string, targetId: string): string {
+export function mapSceneForNavigation(
+  scenes: TaggedScene[],
+  fromId: string,
+  targetId: string,
+): string {
   const from = scenes.find((s) => s.id === fromId);
   const target = scenes.find((s) => s.id === targetId);
   if (!from?.tag || !target || target.tag === from.tag) return targetId;
@@ -476,7 +592,11 @@ export function mapSceneForNavigation(scenes: TaggedScene[], fromId: string, tar
  * Chọn cảnh panorama giữ lại trong bộ nhớ: cảnh đang xem + tối đa 1 cảnh liền trước.
  * `recent` là danh sách id theo thứ tự xem gần nhất trước. Trả về thứ tự mới và id cần hủy.
  */
-export function planSceneRetention(recent: string[], currentId: string, maxKeep = 2): { keep: string[]; drop: string[] } {
+export function planSceneRetention(
+  recent: string[],
+  currentId: string,
+  maxKeep = 2,
+): { keep: string[]; drop: string[] } {
   const order = [currentId, ...recent.filter((id) => id !== currentId)];
   const n = Math.max(1, maxKeep);
   return { keep: order.slice(0, n), drop: order.slice(n) };

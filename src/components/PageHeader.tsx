@@ -7,7 +7,13 @@ import { Button } from "@/components/ui/button";
 import { useHideOnScroll } from "@/hooks/useHideOnScroll";
 
 /** `captureProducts`: sản phẩm của trang; có sản phẩm thì hiện nút chụp cả trang. */
-export function PageHeader({ title, captureProducts = [] }: { title: string; captureProducts?: CaptureProduct[] }) {
+export function PageHeader({
+  title,
+  captureProducts = [],
+}: {
+  title: string;
+  captureProducts?: CaptureProduct[];
+}) {
   const router = useRouter();
   const { ref, hidden } = useHideOnScroll<HTMLElement>();
 
@@ -20,7 +26,11 @@ export function PageHeader({ title, captureProducts = [] }: { title: string; cap
   };
 
   return (
-    <header ref={ref} data-scroll-hidden={hidden} className="sk-scroll-header sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-2 backdrop-blur">
+    <header
+      ref={ref}
+      data-scroll-hidden={hidden}
+      className="sk-scroll-header sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-card/95 px-2 backdrop-blur"
+    >
       <Button
         variant="ghost"
         type="button"
@@ -38,7 +48,9 @@ export function PageHeader({ title, captureProducts = [] }: { title: string; cap
         {title}
       </h1>
       <div className="flex shrink-0 items-center">
-        {captureProducts.length > 0 ? <ScreenshotButton title={title} products={captureProducts} /> : null}
+        {captureProducts.length > 0 ? (
+          <ScreenshotButton title={title} products={captureProducts} />
+        ) : null}
         <HeaderMenu />
       </div>
     </header>

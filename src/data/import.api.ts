@@ -18,7 +18,12 @@ export type PriceDiff = {
   status: DiffStatus;
   productId: string | null;
   /** Giá đang có trên app (null nếu sản phẩm chưa tồn tại). */
-  current: { price: number | null; salePrice: number | null; dealerPrice: number | null; dealerPriceVat: number | null } | null;
+  current: {
+    price: number | null;
+    salePrice: number | null;
+    dealerPrice: number | null;
+    dealerPriceVat: number | null;
+  } | null;
   /** Danh sách thay đổi dạng chữ để hiển thị cho admin. */
   changes: string[];
   warnings: string[];
@@ -126,7 +131,8 @@ export async function analyzePriceRows(rows: PriceRow[]): Promise<PriceDiff[]> {
   rows.forEach((row, i) => {
     const warnings = priceWarnings(row.price, row.salePrice);
     const duplicateKey = `${brandKey(row.brand)}|${brandKey(row.model)}|${normalizedProductName(row.productName)}`;
-    if (seen.has(duplicateKey)) warnings.push("Dòng sản phẩm trùng trong file; dòng sau có thể ghi đè dòng trước.");
+    if (seen.has(duplicateKey))
+      warnings.push("Dòng sản phẩm trùng trong file; dòng sau có thể ghi đè dòng trước.");
     seen.add(duplicateKey);
     const catId = c.cat.get(brandKey(row.brand));
     const serId = catId ? c.ser.get(`${catId}|${brandKey(row.model)}`) : undefined;
@@ -163,7 +169,12 @@ export async function analyzePriceRows(rows: PriceRow[]): Promise<PriceDiff[]> {
       row,
       status: changes.length > 0 ? "changed" : "same",
       productId,
-      current: { price: cur.price, salePrice: cur.salePrice, dealerPrice: dealer, dealerPriceVat: dealerVat },
+      current: {
+        price: cur.price,
+        salePrice: cur.salePrice,
+        dealerPrice: dealer,
+        dealerPriceVat: dealerVat,
+      },
       changes,
       warnings,
     });

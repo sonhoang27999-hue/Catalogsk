@@ -2,7 +2,13 @@
  * Khối hiển thị giá sản phẩm: giá niêm yết, giá khuyến mãi và giá nhập.
  * Giá nhập chỉ hiển thị với tài khoản được cấp quyền xem giá.
  */
-import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat, VAT_LABEL } from "@/data/catalog.repository";
+import {
+  CONTACT_PRICE_LABEL,
+  formatPrice,
+  hasListedPrice,
+  salePriceWithVat,
+  VAT_LABEL,
+} from "@/data/catalog.repository";
 import { dealerPriceLines, NO_DEALER_PRICE } from "@/lib/dealerPriceLines";
 import { useAdmin } from "@/hooks/useAdmin";
 
