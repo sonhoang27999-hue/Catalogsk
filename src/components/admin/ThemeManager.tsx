@@ -116,21 +116,41 @@ const p = (
 
 /** Bộ màu mô phỏng đèn LED khoang lái các dòng xe sang (kèm gradient tiêu đề). */
 const CAR_PRESETS: Preset[] = [
-  p("Ocean Drive", "car", "dark",
+  p(
+    "Ocean Drive",
+    "car",
+    "dark",
     ["#060b14", "#0f1726", "#eef6ff", "#a8bdd6", "#1f2d44", "#2ee6f0", "#c03cff"],
-    ["#22e3f0", "#7a5cff", "#e03cff"]),
-  p("GT Acid", "car", "dark",
+    ["#22e3f0", "#7a5cff", "#e03cff"],
+  ),
+  p(
+    "GT Acid",
+    "car",
+    "dark",
     ["#0b0c0d", "#1a1c1e", "#f2f4f2", "#b7bdb8", "#33373a", "#b6ff3c", "#6fcf2a"],
-    ["#d8ff5c", "#7be22e", "#e8ffd0"]),
-  p("M-Performance", "car", "dark",
+    ["#d8ff5c", "#7be22e", "#e8ffd0"],
+  ),
+  p(
+    "M-Performance",
+    "car",
+    "dark",
     ["#070a12", "#121827", "#f4f7ff", "#b0bccf", "#26324a", "#5fb6ff", "#1c4fd6"],
-    ["#7cc6ff", "#1c4fd6", "#e5262f"]),
-  p("Dynamic RS", "car", "dark",
+    ["#7cc6ff", "#1c4fd6", "#e5262f"],
+  ),
+  p(
+    "Dynamic RS",
+    "car",
+    "dark",
     ["#0c0c0d", "#1b1b1d", "#f6f6f6", "#bdbdc0", "#38383b", "#ff3b3b", "#c41d24"],
-    ["#ff5a4d", "#c41d24", "#ffd2cc"]),
-  p("Champagne", "car", "dark",
+    ["#ff5a4d", "#c41d24", "#ffd2cc"],
+  ),
+  p(
+    "Champagne",
+    "car",
+    "dark",
     ["#120d0a", "#211812", "#fbf4ea", "#cdbba5", "#3d2e22", "#e6c58a", "#a87b4a"],
-    ["#fff1cf", "#e6c58a", "#b08350"]),
+    ["#fff1cf", "#e6c58a", "#b08350"],
+  ),
 ];
 
 type ThemeSlot = { name: string; values: Record<string, string> };
@@ -144,7 +164,10 @@ function parseSlots(raw?: string): ThemeSlot[] {
       .map((s) => ({
         name: String(s.name).slice(0, 40),
         values: Object.fromEntries(
-          THEME_ALL_KEYS.filter((k) => typeof s.values[k] === "string").map((k) => [k, s.values[k]]),
+          THEME_ALL_KEYS.filter((k) => typeof s.values[k] === "string").map((k) => [
+            k,
+            s.values[k],
+          ]),
         ),
       }))
       .slice(0, MAX_SLOTS);
@@ -170,22 +193,43 @@ function ThemeSlots({
   const full = slots.length >= MAX_SLOTS;
   return (
     <section>
-      <SectionLabel>Mẫu giao diện đã lưu ({slots.length}/{MAX_SLOTS})</SectionLabel>
+      <SectionLabel>
+        Mẫu giao diện đã lưu ({slots.length}/{MAX_SLOTS})
+      </SectionLabel>
       {slots.length > 0 && (
         <div className="mb-2.5 space-y-1.5">
           {slots.map((s, i) => (
-            <div key={i} className="flex items-center gap-2 rounded-xl border border-border px-2.5 py-2">
+            <div
+              key={i}
+              className="flex items-center gap-2 rounded-xl border border-border px-2.5 py-2"
+            >
               <span
                 className="size-6 shrink-0 rounded-md border border-border"
                 style={{
                   background: `linear-gradient(135deg, ${s.values["theme_background"] ?? "#000"} 50%, ${toHex(s.values["theme_brand"] ?? "", "#3f6fd8")} 50%)`,
                 }}
               />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{s.name}</span>
-              <Button type="button" size="sm" variant="outline" className="h-7 text-xs" disabled={busy} onClick={() => onApply(s)}>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                {s.name}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                disabled={busy}
+                onClick={() => onApply(s)}
+              >
                 Áp dụng
               </Button>
-              <Button type="button" size="sm" variant="ghost" className="h-7 text-xs text-destructive" disabled={busy} onClick={() => onDelete(i)}>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 text-xs text-destructive"
+                disabled={busy}
+                onClick={() => onDelete(i)}
+              >
                 Xóa
               </Button>
             </div>
@@ -215,7 +259,8 @@ function ThemeSlots({
         </Button>
       </div>
       <p className="mt-1.5 text-[11px] text-muted-foreground">
-        Lưu giao diện đang xem thành mẫu. "Áp dụng" xem trước ngay, bấm "Lưu giao diện" để dùng cho mọi người.
+        Lưu giao diện đang xem thành mẫu. "Áp dụng" xem trước ngay, bấm "Lưu giao diện" để dùng cho
+        mọi người.
       </p>
     </section>
   );
@@ -235,8 +280,7 @@ function ChoiceGrid<T extends string>({
   const swatchStyle: Record<string, CSSProperties> = {
     none: { background: "var(--background)" },
     carbon: {
-      background:
-        "repeating-linear-gradient(45deg,#2a2a2e 0 2px,#151517 2px 6px),#151517",
+      background: "repeating-linear-gradient(45deg,#2a2a2e 0 2px,#151517 2px 6px),#151517",
     },
     oled: { background: "#000" },
     smoked: { background: "linear-gradient(135deg,#3a3f47aa,#0b0d10)" },
@@ -254,7 +298,12 @@ function ChoiceGrid<T extends string>({
               active ? "border-gold ring-2 ring-gold" : "border-border"
             }`}
           >
-            {swatch && <span className="size-7 shrink-0 rounded-lg border border-border" style={swatchStyle[o.id]} />}
+            {swatch && (
+              <span
+                className="size-7 shrink-0 rounded-lg border border-border"
+                style={swatchStyle[o.id]}
+              />
+            )}
             <span className="min-w-0">
               <span className="block text-xs font-semibold text-foreground">{o.label}</span>
               <span className="block truncate text-[10px] text-muted-foreground">{o.hint}</span>
@@ -620,9 +669,7 @@ export function ThemeManager() {
   const speed = parseSpeed(current[THEME_FX_SPEED_KEY]);
   const gradient = parseTitleGradient(current[THEME_TITLE_GRADIENT_KEY]);
   const accentValue = current[THEME_ACCENT_KEY] ?? "";
-  const accent = HEX.test(accentValue)
-    ? accentValue
-    : (current["theme_brand"] ?? "#3f6fd8");
+  const accent = HEX.test(accentValue) ? accentValue : (current["theme_brand"] ?? "#3f6fd8");
   const bgLevel = Number(current[THEME_BG_LEVEL_KEY] ?? 20) || 0;
   const activePreset = LIBRARY.find((pr) => isActivePreset(current, pr.values));
   const texture = parseTexture(current[THEME_TEXTURE_KEY]);
@@ -700,8 +747,7 @@ export function ThemeManager() {
     onError: (e: Error) => toast.error(e.message || "Không khôi phục được."),
   });
   const slotsMut = useMutation({
-    mutationFn: (next: ThemeSlot[]) =>
-      saveSettings({ [THEME_SLOTS_KEY]: JSON.stringify(next) }),
+    mutationFn: (next: ThemeSlot[]) => saveSettings({ [THEME_SLOTS_KEY]: JSON.stringify(next) }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: settingsQueryOptions.queryKey });
       toast.success("Đã cập nhật mẫu giao diện.");
@@ -748,7 +794,8 @@ export function ThemeManager() {
           next[key] = THEME_VARS.some((t) => t.key === key) ? toHex(v, "") || v : v;
         }
       }
-      if (!Object.keys(next).length && !(parsed.type === "sk-theme" && parsed.values)) throw new Error();
+      if (!Object.keys(next).length && !(parsed.type === "sk-theme" && parsed.values))
+        throw new Error();
       if (parsed.type === "sk-theme" && parsed.values) {
         setDraft({ ...Object.fromEntries(THEME_ALL_KEYS.map((key) => [key, ""])), ...next });
       } else {
@@ -1032,7 +1079,9 @@ export function ThemeManager() {
                         </div>
                         {effects[e.id].on && (
                           <div className="mt-2.5 flex items-center gap-3">
-                            <span className="shrink-0 text-[11px] whitespace-nowrap text-muted-foreground">Cường độ</span>
+                            <span className="shrink-0 text-[11px] whitespace-nowrap text-muted-foreground">
+                              Cường độ
+                            </span>
                             <Slider
                               value={[effects[e.id].level]}
                               min={10}
@@ -1256,7 +1305,12 @@ export function ThemeManager() {
             </div>
 
             <div className="sticky bottom-0 grid grid-cols-2 gap-3 border-t border-border bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-              <Button variant="secondary" disabled={busy} onClick={close} className="rounded-xl py-5 font-semibold">
+              <Button
+                variant="secondary"
+                disabled={busy}
+                onClick={close}
+                className="rounded-xl py-5 font-semibold"
+              >
                 Hủy
               </Button>
               <Button
@@ -1271,7 +1325,12 @@ export function ThemeManager() {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={confirmReset} onOpenChange={(next) => { if (!busy) setConfirmReset(next); }}>
+      <AlertDialog
+        open={confirmReset}
+        onOpenChange={(next) => {
+          if (!busy) setConfirmReset(next);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Khôi phục giao diện mặc định?</AlertDialogTitle>
@@ -1282,7 +1341,9 @@ export function ThemeManager() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={busy}>Không</AlertDialogCancel>
-            <AlertDialogAction disabled={busy} onClick={() => reset.mutate()}>Khôi phục</AlertDialogAction>
+            <AlertDialogAction disabled={busy} onClick={() => reset.mutate()}>
+              Khôi phục
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

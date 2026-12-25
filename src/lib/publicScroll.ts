@@ -1,6 +1,16 @@
 // Ý tưởng tương tác tham khảo Lucian UX/UI Prompt #212 (MIT, © 2026 Seokwoooo)
-export function nextScrollHidden({ y, previousY, hidden, blocked = false, reducedMotion = false }: {
-  y: number; previousY: number; hidden: boolean; blocked?: boolean; reducedMotion?: boolean;
+export function nextScrollHidden({
+  y,
+  previousY,
+  hidden,
+  blocked = false,
+  reducedMotion = false,
+}: {
+  y: number;
+  previousY: number;
+  hidden: boolean;
+  blocked?: boolean;
+  reducedMotion?: boolean;
 }): boolean {
   if (blocked || reducedMotion || y < 80) return false;
   const delta = y - previousY;

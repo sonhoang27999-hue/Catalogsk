@@ -214,9 +214,7 @@ export function themeDraftPayload(draft: Record<string, string>): Record<string,
   for (const key of THEME_ALL_KEYS) {
     const value = draft[key];
     if (value === undefined) continue;
-    payload[key] = THEME_VARS.some((v) => v.key === key)
-      ? hexToOklch(value) ?? value
-      : value;
+    payload[key] = THEME_VARS.some((v) => v.key === key) ? (hexToOklch(value) ?? value) : value;
   }
   return payload;
 }
@@ -291,12 +289,15 @@ export function buildThemeCss(data: Record<string, string> | undefined): string 
   if (!fx.title.on) off.push(".sk-title-sweep::after{display:none!important}");
   if (!fx.ambient.on) off.push(".sk-public-stage::before{display:none!important}");
   if (!fx.edge.on)
-    off.push(
-      ".sk-catalog .sk-edge,.sk-theme-preview .sk-edge{animation:none!important}",
-    );
+    off.push(".sk-catalog .sk-edge,.sk-theme-preview .sk-edge{animation:none!important}");
   if (!fx.shimmer.on) off.push(".sk-shimmer::after{display:none!important}");
   if (!fx.particles.on) off.push(".sk-particles{display:none!important}");
-  return css + textureCss(parseTexture(s[THEME_TEXTURE_KEY])) + lightStyleCss(parseLightStyle(s[THEME_LIGHT_STYLE_KEY])) + off.join("");
+  return (
+    css +
+    textureCss(parseTexture(s[THEME_TEXTURE_KEY])) +
+    lightStyleCss(parseLightStyle(s[THEME_LIGHT_STYLE_KEY])) +
+    off.join("")
+  );
 }
 
 /* ---------- Chất liệu nền & kiểu nhịp sáng ---------- */

@@ -7,6 +7,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { priceWithVat } from "@/data/catalog.repository";
 import { catalogKeys } from "@/data/catalog.queries";
 
 type PriceMaps = { ex: Record<string, number>; vat: Record<string, number> };
@@ -34,7 +35,11 @@ export function useDealerPrices(
         dealer_price_vat?: number | null;
       }>) {
         if (row.dealer_price != null) maps.ex[row.product_id] = Number(row.dealer_price);
-        if (row.dealer_price_vat != null) maps.vat[row.product_id] = Number(row.dealer_price_vat);
+        // Giá gồm VAT luôn tính từ giá chưa VAT; số đã lưu chỉ dùng khi thiếu giá chưa VAT.
+        if (row.dealer_price != null)
+          maps.vat[row.product_id] = priceWithVat(Number(row.dealer_price));
+        else if (row.dealer_price_vat != null)
+          maps.vat[row.product_id] = Number(row.dealer_price_vat);
       }
       return maps;
     },

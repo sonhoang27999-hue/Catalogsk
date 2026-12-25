@@ -5,7 +5,13 @@
  * sao cho ảnh gần vuông và mỗi thẻ to nhất có thể; giá in cỡ lớn để vẫn đọc được sau khi Zalo nén.
  * Giá nhập chỉ có khi nơi gọi truyền `dealerLines` (tài khoản đang xem được giá nhập trên trang).
  */
-import { CONTACT_PRICE_LABEL, formatPrice, hasListedPrice, salePriceWithVat } from "@/data/catalog.repository";
+import {
+  CONTACT_PRICE_LABEL,
+  formatPrice,
+  hasListedPrice,
+  salePriceWithVat,
+  VAT_LABEL,
+} from "@/data/catalog.repository";
 import { IMG } from "@/data/images";
 import { NO_DEALER_PRICE, type DealerPriceLine } from "@/lib/dealerPriceLines";
 import { PRICE_NOTE, SITE_NAME } from "@/lib/catalogCopy";
@@ -37,7 +43,13 @@ const DEALER_H = 0.13;
 const HEADER_H = 0.42;
 const FOOTER_H = 0.14;
 
-export type SheetLayout = { cols: number; card: number; width: number; height: number; imageHeights: number[] };
+export type SheetLayout = {
+  cols: number;
+  card: number;
+  width: number;
+  height: number;
+  imageHeights: number[];
+};
 
 /** Chọn số cột để thẻ to nhất mà cả bảng vẫn nằm trong khung `maxSide` × `maxSide`. */
 export const sheetLayout = (ratios: number[], dealerRows = 0, maxSide = MAX_SIDE): SheetLayout => {
@@ -46,7 +58,10 @@ export const sheetLayout = (ratios: number[], dealerRows = 0, maxSide = MAX_SIDE
     const rows: number[] = [];
     for (let i = 0; i < ratios.length; i += cols) rows.push(Math.max(...ratios.slice(i, i + cols)));
     const w = cols + GAP * (cols + 1);
-    const h = HEADER_H + FOOTER_H + rows.reduce((sum, r) => sum + r + NAME_H + PRICE_H + dealerRows * DEALER_H + GAP, 0);
+    const h =
+      HEADER_H +
+      FOOTER_H +
+      rows.reduce((sum, r) => sum + r + NAME_H + PRICE_H + dealerRows * DEALER_H + GAP, 0);
     const card = Math.floor(Math.min(MAX_CARD, maxSide / w, maxSide / h));
     if (best && card <= best.card) continue;
     best = {
@@ -62,7 +77,10 @@ export const sheetLayout = (ratios: number[], dealerRows = 0, maxSide = MAX_SIDE
 };
 
 /** Phần tên xe lặp lại ở hầu hết sản phẩm được đưa lên tiêu đề, để tên trên thẻ ngắn và in to hơn. */
-export const splitCommonName = (names: string[], fallback: string): { title: string; names: string[] } => {
+export const splitCommonName = (
+  names: string[],
+  fallback: string,
+): { title: string; names: string[] } => {
   const count = new Map<string, number>();
   for (const name of names) {
     const cut = name.indexOf(" - ");
@@ -72,12 +90,19 @@ export const splitCommonName = (names: string[], fallback: string): { title: str
   if (times < 2 || times * 2 < names.length) return { title: fallback, names };
   return {
     title,
-    names: names.map((name) => (name.startsWith(`${title} - `) ? name.slice(title.length + 3) : name)),
+    names: names.map((name) =>
+      name.startsWith(`${title} - `) ? name.slice(title.length + 3) : name,
+    ),
   };
 };
 
 export const sheetFileName = (pathname: string, now: Date): string => {
-  const page = pathname.split("/").filter(Boolean).pop()?.replace(/[^a-z0-9-]/gi, "") || "trang-chu";
+  const page =
+    pathname
+      .split("/")
+      .filter(Boolean)
+      .pop()
+      ?.replace(/[^a-z0-9-]/gi, "") || "trang-chu";
   const p = (n: number) => String(n).padStart(2, "0");
   return `sk-light-${page}-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}.jpg`;
 };
@@ -85,9 +110,13 @@ export const sheetFileName = (pathname: string, now: Date): string => {
 /** Link ảnh mà trình duyệt được phép đọc dữ liệu để vẽ, theo thứ tự ưu tiên. */
 export const sheetImageUrls = (raw: string, width: number): string[] => {
   const all = imageCandidates(raw, "detail");
-  const drive = all.map((u) => /lh3\.googleusercontent\.com\/d\/([^=/?#]+)/.exec(u)?.[1]).find(Boolean);
+  const drive = all
+    .map((u) => /lh3\.googleusercontent\.com\/d\/([^=/?#]+)/.exec(u)?.[1])
+    .find(Boolean);
   // drive.google.com không cho web đọc dữ liệu ảnh, chỉ lh3 cho phép.
-  const direct = drive ? [`https://lh3.googleusercontent.com/d/${drive}=w${Math.ceil(width)}`] : all;
+  const direct = drive
+    ? [`https://lh3.googleusercontent.com/d/${drive}=w${Math.ceil(width)}`]
+    : all;
   const proxied = all.filter((u) => u.includes("images.weserv.nl"));
   return [...new Set([...direct, ...proxied])];
 };
@@ -126,12 +155,20 @@ const photoOf = (p: SheetProduct | undefined) => {
   return src === IMG.car ? "" : src;
 };
 
-const font = (weight: number, size: number) => `${weight} ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
+const font = (weight: number, size: number) =>
+  `${weight} ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
 const INK = "#0b1220";
 const MUTED = "#526074";
 
 /** Ngắt dòng, tự giảm cỡ chữ cho vừa `maxLines` dòng. */
-const wrapText = (ctx: CanvasRenderingContext2D, text: string, weight: number, size: number, maxWidth: number, maxLines: number) => {
+const wrapText = (
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  weight: number,
+  size: number,
+  maxWidth: number,
+  maxLines: number,
+) => {
   for (let s = size; ; s *= 0.94) {
     ctx.font = font(weight, s);
     const lines: string[] = [];
@@ -144,13 +181,22 @@ const wrapText = (ctx: CanvasRenderingContext2D, text: string, weight: number, s
       } else line = next;
     }
     lines.push(line);
-    const fits = lines.length <= maxLines && lines.every((l) => ctx.measureText(l).width <= maxWidth);
+    const fits =
+      lines.length <= maxLines && lines.every((l) => ctx.measureText(l).width <= maxWidth);
     if (fits || s < size * 0.4) return { lines: lines.slice(0, maxLines), size: s };
   }
 };
 
 /** Vẽ một dòng, tự giảm cỡ nếu dài hơn `maxWidth`. Trả về bề rộng đã vẽ. */
-const drawLine = (ctx: CanvasRenderingContext2D, text: string, x: number, y: number, weight: number, size: number, maxWidth: number) => {
+const drawLine = (
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  weight: number,
+  size: number,
+  maxWidth: number,
+) => {
   ctx.font = font(weight, size);
   const width = ctx.measureText(text).width;
   if (width > maxWidth) ctx.font = font(weight, (size * maxWidth) / width);
@@ -158,15 +204,30 @@ const drawLine = (ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   return Math.min(width, maxWidth);
 };
 
-const drawPrice = (ctx: CanvasRenderingContext2D, p: SheetProduct, x: number, y: number, w: number) => {
+const drawPrice = (
+  ctx: CanvasRenderingContext2D,
+  p: SheetProduct,
+  x: number,
+  y: number,
+  w: number,
+) => {
   const listed = hasListedPrice(p.price);
-  const sale = listed && p.salePrice != null && p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : null;
+  const sale =
+    listed && p.salePrice != null && p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : null;
   ctx.textAlign = "left";
   if (sale == null) {
     ctx.fillStyle = MUTED;
     drawLine(ctx, listed ? "Giá niêm yết" : "Giá bán", x, y + w * 0.1, 600, w * 0.055, w);
     ctx.fillStyle = INK;
-    drawLine(ctx, listed ? formatPrice(p.price) : CONTACT_PRICE_LABEL, x, y + w * 0.245, 800, w * 0.13, w);
+    drawLine(
+      ctx,
+      listed ? formatPrice(p.price) : CONTACT_PRICE_LABEL,
+      x,
+      y + w * 0.245,
+      800,
+      w * 0.13,
+      w,
+    );
     return;
   }
   // Dòng 1: giá chưa VAT, giá gốc gạch ngang và phần trăm giảm ở bên phải.
@@ -199,13 +260,27 @@ const drawPrice = (ctx: CanvasRenderingContext2D, p: SheetProduct, x: number, y:
   ctx.roundRect(x - w * 0.02, y + w * 0.245, w * 1.04, w * 0.165, w * 0.025);
   ctx.fill();
   ctx.fillStyle = INK;
-  drawLine(ctx, formatPrice(salePriceWithVat(sale, p.installPrice)), x + w * 0.99, y + w * 0.364, 800, w * 0.105, w * 0.62);
+  drawLine(
+    ctx,
+    formatPrice(salePriceWithVat(sale)),
+    x + w * 0.99,
+    y + w * 0.364,
+    800,
+    w * 0.105,
+    w * 0.62,
+  );
   ctx.textAlign = "left";
   ctx.fillStyle = MUTED;
-  drawLine(ctx, "Đã gồm VAT", x + w * 0.01, y + w * 0.348, 600, w * 0.055, w * 0.34);
+  drawLine(ctx, `Đã gồm ${VAT_LABEL}`, x + w * 0.01, y + w * 0.348, 600, w * 0.055, w * 0.34);
 };
 
-const drawDealerLine = (ctx: CanvasRenderingContext2D, line: DealerPriceLine, x: number, y: number, w: number) => {
+const drawDealerLine = (
+  ctx: CanvasRenderingContext2D,
+  line: DealerPriceLine,
+  x: number,
+  y: number,
+  w: number,
+) => {
   ctx.fillStyle = "#cbd5e1";
   ctx.fillRect(x, y, w, Math.max(1, w * 0.003));
   ctx.textAlign = "left";
@@ -213,7 +288,15 @@ const drawDealerLine = (ctx: CanvasRenderingContext2D, line: DealerPriceLine, x:
   drawLine(ctx, line.label, x, y + w * 0.092, 600, w * 0.055, w * 0.5);
   ctx.textAlign = "right";
   ctx.fillStyle = "#047857";
-  drawLine(ctx, line.price != null ? formatPrice(line.price) : NO_DEALER_PRICE, x + w, y + w * 0.1, 800, w * 0.085, w * 0.47);
+  drawLine(
+    ctx,
+    line.price != null ? formatPrice(line.price) : NO_DEALER_PRICE,
+    x + w,
+    y + w * 0.1,
+    800,
+    w * 0.085,
+    w * 0.47,
+  );
 };
 
 export type Sheet = { blob: Blob; width: number; height: number; missing: string[] };
@@ -225,7 +308,10 @@ export async function drawProductSheet(
   onProgress: (done: number, total: number) => void,
 ): Promise<Sheet> {
   const dealerRows = Math.max(0, ...products.map((p) => p.dealerLines?.length ?? 0));
-  const estimate = sheetLayout(products.map(() => DEFAULT_RATIO), dealerRows).card;
+  const estimate = sheetLayout(
+    products.map(() => DEFAULT_RATIO),
+    dealerRows,
+  ).card;
   const images: (HTMLImageElement | null)[] = products.map(() => null);
   let next = 0;
   let done = 0;
@@ -237,7 +323,10 @@ export async function drawProductSheet(
       onProgress(++done, products.length);
     }
   };
-  const { title, names } = splitCommonName(products.map((p) => p.name), pageTitle);
+  const { title, names } = splitCommonName(
+    products.map((p) => p.name),
+    pageTitle,
+  );
   const sample = `${title}${names.join("")}${PRICE_NOTE}${SITE_NAME}ĐđƯư₫0123456789`;
   await Promise.all([
     ...Array.from({ length: 5 }, worker),
@@ -245,7 +334,9 @@ export async function drawProductSheet(
     ...[500, 600, 700, 800].map((w) => document.fonts.load(font(w, 40), sample).catch(() => [])),
   ]);
 
-  const ratios = images.map((img) => (img ? Math.min(1.6, img.naturalHeight / img.naturalWidth) : 0.6));
+  const ratios = images.map((img) =>
+    img ? Math.min(1.6, img.naturalHeight / img.naturalWidth) : 0.6,
+  );
   const { cols, card, width, height, imageHeights } = sheetLayout(ratios, dealerRows);
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -305,18 +396,38 @@ export async function drawProductSheet(
       const priceTop = top + imageHeight + pad * 0.6;
       drawPrice(ctx, p, x + pad, priceTop, card - pad * 2);
       p.dealerLines?.forEach((line, n) =>
-        drawDealerLine(ctx, line, x + pad, priceTop + (0.405 + n * DEALER_H) * card, card - pad * 2),
+        drawDealerLine(
+          ctx,
+          line,
+          x + pad,
+          priceTop + (0.405 + n * DEALER_H) * card,
+          card - pad * 2,
+        ),
       );
     }
     y += rowHeight + gap;
   });
 
-  const today = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
+  const today = new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date());
   ctx.fillStyle = MUTED;
   ctx.textAlign = "center";
-  drawLine(ctx, `${SITE_NAME} · catalog.sklight.vn · Giá xem ngày ${today}`, width / 2, y + card * 0.055, 600, card * 0.058, inner);
+  drawLine(
+    ctx,
+    `${SITE_NAME} · catalog.sklight.vn · Giá xem ngày ${today}`,
+    width / 2,
+    y + card * 0.055,
+    600,
+    card * 0.058,
+    inner,
+  );
 
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.93));
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", 0.93),
+  );
   canvas.width = canvas.height = 0;
   if (!blob) throw new Error("Máy không đủ bộ nhớ để tạo ảnh.");
   return {

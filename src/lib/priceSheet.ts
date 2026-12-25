@@ -4,13 +4,14 @@
  * giá niêm yết (đã VAT) và giá lắp đặt khuyến mãi (đã VAT).
  */
 import * as XLSX from "xlsx";
+import { priceWithVat } from "@/data/catalog.repository";
 
 export type PriceRow = {
   brand: string;
   model: string;
   productName: string;
   dealerPrice: number | null;
-  /** Giá đại lý đã gồm VAT (lấy nguyên từ file Excel). */
+  /** Giá đại lý đã gồm VAT (tính từ giá chưa VAT). */
   dealerPriceVat: number | null;
   price: number;
   salePrice: number | null;
@@ -139,10 +140,9 @@ export function parsePriceWorkbook(buffer: ArrayBuffer): PriceRow[] {
       if (!price) continue;
       const productName = detail ? `${base || model} - ${detail} chi tiết` : base || model;
       const dealerPrice = head.dealer >= 0 ? toNumber(line[head.dealer]) : null;
-      let dealerPriceVat = head.dealerVat >= 0 ? toNumber(line[head.dealerVat]) : null;
-      // Thiếu giá đã gồm VAT trong file → tự tính = giá chưa VAT × 1.08, làm tròn xuống nghìn.
-      if (dealerPriceVat === null && dealerPrice !== null)
-        dealerPriceVat = Math.floor((dealerPrice * 1.08) / 1000) * 1000;
+      // Có giá chưa VAT thì luôn tự tính giá gồm VAT (cột trong file có thể còn theo thuế 8%).
+      const fileDealerVat = head.dealerVat >= 0 ? toNumber(line[head.dealerVat]) : null;
+      const dealerPriceVat = dealerPrice !== null ? priceWithVat(dealerPrice) : fileDealerVat;
       rows.push({
         brand,
         model,

@@ -31,11 +31,24 @@ type Props = {
   onError?: (message: string) => void;
 };
 
-export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, onSavePreset, onError }: Props) {
+export default function ModelViewer({
+  url,
+  hotspots,
+  led,
+  onPick,
+  onMaterials,
+  onSavePreset,
+  onError,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
   const ledMatsRef = useRef<Map<string, THREE.MeshStandardMaterial[]>>(new Map());
-  const ledStateRef = useRef<{ effect: LedEffect; color: string; brightness: number; zoneColors: Record<string, string> }>({
+  const ledStateRef = useRef<{
+    effect: LedEffect;
+    color: string;
+    brightness: number;
+    zoneColors: Record<string, string>;
+  }>({
     effect: "static",
     color: led.colors[0] ?? "#bf5af2",
     brightness: 1.5,
@@ -63,7 +76,11 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
     const host = hostRef.current;
     if (!host) return;
     let disposed = false;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -75,7 +92,12 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTex;
-    const camera = new THREE.PerspectiveCamera(45, host.clientWidth / host.clientHeight, 0.01, 1000);
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      host.clientWidth / host.clientHeight,
+      0.01,
+      1000,
+    );
     const controls = new OrbitControls(camera, renderer.domElement);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     controls.enableDamping = !reduce;
@@ -111,7 +133,8 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
     const loop = () => {
       frame = requestAnimationFrame(loop);
       if (!active || document.hidden) return;
-      const animating = !reduce && ledStateRef.current.effect !== "static" && ledMatsRef.current.size > 0;
+      const animating =
+        !reduce && ledStateRef.current.effect !== "static" && ledMatsRef.current.size > 0;
       if (animating) applyLedRef.current(clock.getElapsedTime());
       const moved = controls.update();
       if (moved || animating || dirty) {
@@ -163,7 +186,8 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
           mats.forEach((m) => {
             if (!m?.name) return;
             names.add(m.name);
-            if (isTaggedLed(m.name, m.userData) || isTaggedLed(mesh.name, mesh.userData)) tagged.add(m.name);
+            if (isTaggedLed(m.name, m.userData) || isTaggedLed(mesh.name, mesh.userData))
+              tagged.add(m.name);
           });
         });
         const available = [...names].sort();
@@ -183,7 +207,9 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
           });
         });
         // Giữ thứ tự vùng theo cấu hình để hiệu ứng chạy đuổi đúng hướng.
-        ledMatsRef.current = new Map(matched.filter((z) => byZone.has(z)).map((z) => [z, byZone.get(z)!]));
+        ledMatsRef.current = new Map(
+          matched.filter((z) => byZone.has(z)).map((z) => [z, byZone.get(z)!]),
+        );
         setLedNames([...ledMatsRef.current.keys()]);
         setLoaded(true);
         render();
@@ -196,14 +222,28 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
     let start: { x: number; y: number } | null = null;
     const down = (e: PointerEvent) => (start = { x: e.clientX, y: e.clientY });
     const up = (e: PointerEvent) => {
-      if (!pickRef.current || !root || !start || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return;
+      if (
+        !pickRef.current ||
+        !root ||
+        !start ||
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6
+      )
+        return;
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(
-        new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1),
+        new THREE.Vector2(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          -((e.clientY - r.top) / r.height) * 2 + 1,
+        ),
         camera,
       );
       const hit = ray.intersectObject(root, true)[0];
-      if (hit) pickRef.current([+hit.point.x.toFixed(4), +hit.point.y.toFixed(4), +hit.point.z.toFixed(4)]);
+      if (hit)
+        pickRef.current([
+          +hit.point.x.toFixed(4),
+          +hit.point.y.toFixed(4),
+          +hit.point.z.toFixed(4),
+        ]);
     };
     renderer.domElement.addEventListener("pointerdown", down);
     renderer.domElement.addEventListener("pointerup", up);
@@ -271,7 +311,8 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
       setZoneColors({});
     }
   };
-  const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   useEffect(() => renderRef.current(), [hotspots]);
 
@@ -286,7 +327,11 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
       />
       <div ref={labelsRef} className="pointer-events-none absolute inset-0 overflow-hidden">
         {hotspots.map((h) => (
-          <span key={h.id} className="sk-pano-hotspot absolute top-0 left-0" style={{ display: "none" }}>
+          <span
+            key={h.id}
+            className="sk-pano-hotspot absolute top-0 left-0"
+            style={{ display: "none" }}
+          >
             <span className="sk-pano-hotspot__dot" />
             {h.label ? <span className="sk-pano-hotspot__label">{h.label}</span> : null}
           </span>
@@ -310,8 +355,16 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
       {loaded && ledNames.length && ledOpen ? (
         <div className="absolute inset-x-2 bottom-2 max-h-[55%] space-y-1.5 overflow-y-auto rounded-lg bg-background/85 p-2 backdrop-blur">
           <div className="flex items-start gap-2">
-            <p className="flex-1 text-[11px] text-muted-foreground">Mô phỏng LED trên mô hình 3D — màu thực tế có thể khác</p>
-            <button type="button" onClick={() => setLedOpen(false)} className="text-[11px] underline">Thu gọn</button>
+            <p className="flex-1 text-[11px] text-muted-foreground">
+              Mô phỏng LED trên mô hình 3D — màu thực tế có thể khác
+            </p>
+            <button
+              type="button"
+              onClick={() => setLedOpen(false)}
+              className="text-[11px] underline"
+            >
+              Thu gọn
+            </button>
           </div>
           {led.presets.length ? (
             <div className="flex flex-wrap gap-1" aria-label="Kịch bản LED">
@@ -338,7 +391,9 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
             >
               <option value="">Tất cả vùng LED</option>
               {ledNames.map((n) => (
-                <option key={n} value={n}>Vùng: {n}</option>
+                <option key={n} value={n}>
+                  Vùng: {n}
+                </option>
               ))}
             </select>
           ) : null}
@@ -361,14 +416,19 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={effect}
-              onChange={(e) => { setActivePreset(null); setEffect(e.target.value as LedEffect); }}
+              onChange={(e) => {
+                setActivePreset(null);
+                setEffect(e.target.value as LedEffect);
+              }}
               aria-label="Hiệu ứng"
               className="h-7 rounded border border-border bg-background px-1 text-[11px]"
             >
               {(Object.keys(LED_EFFECT_LABEL) as LedEffect[])
                 .filter((e) => e !== "chase" || ledNames.length > 1)
                 .map((e) => (
-                  <option key={e} value={e}>{LED_EFFECT_LABEL[e]}</option>
+                  <option key={e} value={e}>
+                    {LED_EFFECT_LABEL[e]}
+                  </option>
                 ))}
             </select>
             <label className="flex flex-1 items-center gap-1 text-[11px] text-muted-foreground">
@@ -379,13 +439,18 @@ export default function ModelViewer({ url, hotspots, led, onPick, onMaterials, o
                 max={4}
                 step={0.1}
                 value={brightness}
-                onChange={(e) => { setActivePreset(null); setBrightness(Number(e.target.value)); }}
+                onChange={(e) => {
+                  setActivePreset(null);
+                  setBrightness(Number(e.target.value));
+                }}
                 className="w-full accent-primary"
               />
             </label>
           </div>
           {reduceMotion && effect !== "static" ? (
-            <p className="text-[10px] text-muted-foreground">Máy đang bật giảm chuyển động nên hiệu ứng hiển thị tĩnh.</p>
+            <p className="text-[10px] text-muted-foreground">
+              Máy đang bật giảm chuyển động nên hiệu ứng hiển thị tĩnh.
+            </p>
           ) : null}
           {onSavePreset ? (
             <button

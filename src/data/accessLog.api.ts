@@ -39,11 +39,7 @@ export const logAccess = async (event: "login" | "view", path: string) => {
 /** Danh sách lượt truy cập gần nhất kèm vai trò của tài khoản (chỉ quản trị viên đọc được). */
 export const listAccessLogs = async (limit = 300) => {
   const [logsRes, rolesRes] = await Promise.all([
-    supabase
-      .from("access_logs")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .limit(limit),
+    supabase.from("access_logs").select("*").order("created_at", { ascending: false }).limit(limit),
     supabase.from("user_roles").select("user_id, role"),
   ]);
 

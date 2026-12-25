@@ -27,14 +27,17 @@ export type PanoScene = {
 /** Bề ngang lớn nhất điện thoại được nạp: 8192×4096 chiếm khoảng 130MB bộ nhớ đồ họa. */
 export const TOUCH_MAX_PANO_WIDTH = 8192;
 
-
 /** Danh sách mức ảnh tăng dần: preview → hiển thị → (HD nếu máy đủ mạnh). */
 /** Tỉ lệ quy đổi bề ngang ảnh cầu sang thang chọn mức của Marzipano (≈ π). */
 export const EQUIRECT_LEVEL_SCALE = 3;
 
-export function panoLevels(s: PanoScene, opts: { maxTex: number; coarse: boolean; saveData: boolean }) {
+export function panoLevels(
+  s: PanoScene,
+  opts: { maxTex: number; coarse: boolean; saveData: boolean },
+) {
   const levels: { url: string; width: number }[] = [];
-  if (s.previewUrl && s.previewWidth && s.previewWidth < s.width) levels.push({ url: s.previewUrl, width: s.previewWidth });
+  if (s.previewUrl && s.previewWidth && s.previewWidth < s.width)
+    levels.push({ url: s.previewUrl, width: s.previewWidth });
   levels.push({ url: s.url, width: Math.min(s.width, opts.maxTex) });
   if (opts.saveData) return levels;
   const fits = (w: number) => w <= opts.maxTex && (!opts.coarse || w <= TOUCH_MAX_PANO_WIDTH);
@@ -43,7 +46,8 @@ export function panoLevels(s: PanoScene, opts: { maxTex: number; coarse: boolean
     levels.push({ url: s.hdUrl, width: s.hdWidth });
     top = s.hdWidth;
   }
-  if (s.xhdUrl && s.xhdWidth && s.xhdWidth > top && fits(s.xhdWidth)) levels.push({ url: s.xhdUrl, width: s.xhdWidth });
+  if (s.xhdUrl && s.xhdWidth && s.xhdWidth > top && fits(s.xhdWidth))
+    levels.push({ url: s.xhdUrl, width: s.xhdWidth });
   return levels;
 }
 
@@ -57,7 +61,13 @@ type Props = {
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPick, onError }: Props) {
+export default function PanoramaViewer({
+  scenes,
+  currentId,
+  onSceneChange,
+  onPick,
+  onError,
+}: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
   const libRef = useRef<any>(null);
@@ -139,22 +149,34 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
         coarse: window.matchMedia("(pointer: coarse)").matches,
         saveData: Boolean(conn?.saveData),
       });
-      const source = new Marzipano.ImageUrlSource((tile: { z: number }) => ({ url: levels[tile.z]?.url ?? data.url }));
+      const source = new Marzipano.ImageUrlSource((tile: { z: number }) => ({
+        url: levels[tile.z]?.url ?? data.url,
+      }));
       // Marzipano chọn mức theo công thức của ảnh khối (mỗi mặt 90°); ảnh cầu trải 180° theo chiều dọc
       // nên phải khai báo nhỏ đi ~3 lần, nếu không khung nhỏ sẽ dừng mãi ở bản xem nhanh bị mờ.
-      const geometry = new Marzipano.EquirectGeometry(levels.map((l) => ({ width: Math.round(l.width / EQUIRECT_LEVEL_SCALE) })));
+      const geometry = new Marzipano.EquirectGeometry(
+        levels.map((l) => ({ width: Math.round(l.width / EQUIRECT_LEVEL_SCALE) })),
+      );
       const top = levels[levels.length - 1]!.width;
       const host = hostRef.current;
       const fov = panoFovLimits(host?.clientWidth ?? 16, host?.clientHeight ?? 9);
       const limiter = Marzipano.RectilinearView.limit.traditional(top, (fov.max * Math.PI) / 180);
-      const view = new Marzipano.RectilinearView({ yaw: 0, pitch: 0, fov: (fov.initial * Math.PI) / 180 }, limiter);
+      const view = new Marzipano.RectilinearView(
+        { yaw: 0, pitch: 0, fov: (fov.initial * Math.PI) / 180 },
+        limiter,
+      );
       topRef.current.set(data.id, top);
       scene = viewer.createScene({ source, geometry, view, pinFirstLevel: true });
       for (const h of data.hotspots) {
         const el = document.createElement("button");
         el.type = "button";
-        el.className = h.targetSceneId ? "sk-pano-hotspot sk-pano-hotspot--link" : "sk-pano-hotspot";
-        el.setAttribute("aria-label", h.label || (h.targetSceneId ? "Chuyển góc nhìn" : "Điểm thông tin"));
+        el.className = h.targetSceneId
+          ? "sk-pano-hotspot sk-pano-hotspot--link"
+          : "sk-pano-hotspot";
+        el.setAttribute(
+          "aria-label",
+          h.label || (h.targetSceneId ? "Chuyển góc nhìn" : "Điểm thông tin"),
+        );
         const dot = document.createElement("span");
         dot.className = "sk-pano-hotspot__dot";
         el.appendChild(dot);
@@ -205,7 +227,9 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
         const top = topRef.current.get(id);
         if (!top) return;
         const view = sc.view();
-        view.setLimiter(Marzipano.RectilinearView.limit.traditional(top, (fov.max * Math.PI) / 180));
+        view.setLimiter(
+          Marzipano.RectilinearView.limit.traditional(top, (fov.max * Math.PI) / 180),
+        );
         const now = (view.fov() * 180) / Math.PI;
         view.setFov(((turned ? fov.initial : Math.min(now, fov.max)) * Math.PI) / 180);
       });
@@ -240,7 +264,12 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
   const [gyroOk, setGyroOk] = useState(false);
   const [gyroOn, setGyroOn] = useState(false);
   useEffect(() => {
-    setGyroOk(!onPick && typeof window !== "undefined" && "DeviceOrientationEvent" in window && window.matchMedia("(pointer: coarse)").matches);
+    setGyroOk(
+      !onPick &&
+        typeof window !== "undefined" &&
+        "DeviceOrientationEvent" in window &&
+        window.matchMedia("(pointer: coarse)").matches,
+    );
   }, [onPick]);
   useEffect(() => {
     if (!gyroOn) return;
@@ -253,7 +282,8 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
       if (prev && view) {
         const angle = (screen.orientation?.angle ?? 0) % 360;
         const dA = wrap(cur.a - prev.a);
-        const dTilt = angle === 90 ? -(cur.g - prev.g) : angle === 270 ? cur.g - prev.g : cur.b - prev.b;
+        const dTilt =
+          angle === 90 ? -(cur.g - prev.g) : angle === 270 ? cur.g - prev.g : cur.b - prev.b;
         const rad = Math.PI / 180;
         if (Math.abs(dA) < 30 && Math.abs(dTilt) < 30) {
           view.setYaw(view.yaw() + dA * rad);
@@ -267,9 +297,14 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
   }, [gyroOn]);
   const toggleGyro = async () => {
     if (gyroOn) return setGyroOn(false);
-    const D = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    const D = window.DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<string>;
+    };
     try {
-      if (typeof D.requestPermission === "function" && (await D.requestPermission()) !== "granted") {
+      if (
+        typeof D.requestPermission === "function" &&
+        (await D.requestPermission()) !== "granted"
+      ) {
         onError?.("Chưa được phép dùng cảm biến nghiêng. Anh/chị có thể kéo để xoay.");
         return;
       }
@@ -281,23 +316,23 @@ export default function PanoramaViewer({ scenes, currentId, onSceneChange, onPic
 
   return (
     <>
-    <div
-      ref={hostRef}
-      tabIndex={0}
-      role="application"
-      aria-label="Ảnh 360°: kéo hoặc dùng phím mũi tên để xoay, phím + và - để phóng to"
-      className={`absolute inset-0 touch-none outline-none focus-visible:ring-2 focus-visible:ring-primary ${onPick ? "cursor-crosshair" : "cursor-grab"}`}
-    />
-    {gyroOk ? (
-      <button
-        type="button"
-        onClick={toggleGyro}
-        aria-pressed={gyroOn}
-        className={`absolute bottom-3 left-3 z-10 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${gyroOn ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background/70 text-foreground"}`}
-      >
-        {gyroOn ? "Tắt xoay theo máy" : "Xoay theo điện thoại"}
-      </button>
-    ) : null}
+      <div
+        ref={hostRef}
+        tabIndex={0}
+        role="application"
+        aria-label="Ảnh 360°: kéo hoặc dùng phím mũi tên để xoay, phím + và - để phóng to"
+        className={`absolute inset-0 touch-none outline-none focus-visible:ring-2 focus-visible:ring-primary ${onPick ? "cursor-crosshair" : "cursor-grab"}`}
+      />
+      {gyroOk ? (
+        <button
+          type="button"
+          onClick={toggleGyro}
+          aria-pressed={gyroOn}
+          className={`absolute bottom-3 left-3 z-10 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${gyroOn ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background/70 text-foreground"}`}
+        >
+          {gyroOn ? "Tắt xoay theo máy" : "Xoay theo điện thoại"}
+        </button>
+      ) : null}
     </>
   );
 }

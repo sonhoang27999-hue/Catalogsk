@@ -20,7 +20,9 @@ describe("immersive rules", () => {
     expect(r.ok).toBe(false);
   });
   it("rejects panoramas over 50MB and non jpeg/webp", () => {
-    expect(checkPanorama({ type: "image/jpeg", size: 51 * 1024 * 1024 }, 8192, 4096).ok).toBe(false);
+    expect(checkPanorama({ type: "image/jpeg", size: 51 * 1024 * 1024 }, 8192, 4096).ok).toBe(
+      false,
+    );
     expect(checkPanorama({ type: "image/png", size: 1e6 }, 8192, 4096).ok).toBe(false);
   });
   it("warns but accepts small 2:1 panoramas from 2048px", () => {
@@ -50,7 +52,17 @@ describe("immersive rules", () => {
     expect(isTaggedLed("Sled", undefined)).toBe(false);
   });
   it("drops preset zone colours for unconfigured materials", () => {
-    const p = sanitizeLedPreset({ materials: ["LED_A"], presets: [{ name: "Tím", effect: "chase", color: "#bf5af2", zoneColors: { LED_A: "#ffffff", Seat: "#000000" } }] });
+    const p = sanitizeLedPreset({
+      materials: ["LED_A"],
+      presets: [
+        {
+          name: "Tím",
+          effect: "chase",
+          color: "#bf5af2",
+          zoneColors: { LED_A: "#ffffff", Seat: "#000000" },
+        },
+      ],
+    });
     expect(p.presets[0].zoneColors).toEqual({ LED_A: "#ffffff" });
     expect(p.presets[0].effect).toBe("chase");
   });
@@ -60,13 +72,25 @@ import { sceneActions, pickSceneForTag, mapSceneForNavigation } from "./immersiv
 
 describe("admin scene actions", () => {
   it("published + changed → hide and republish", () => {
-    expect(sceneActions("published", true)).toEqual({ unpublish: true, publish: false, republish: true });
+    expect(sceneActions("published", true)).toEqual({
+      unpublish: true,
+      publish: false,
+      republish: true,
+    });
   });
   it("published unchanged → hide only", () => {
-    expect(sceneActions("published", false)).toEqual({ unpublish: true, publish: false, republish: false });
+    expect(sceneActions("published", false)).toEqual({
+      unpublish: true,
+      publish: false,
+      republish: false,
+    });
   });
   it("draft → publish only", () => {
-    expect(sceneActions("draft", false)).toEqual({ unpublish: false, publish: true, republish: false });
+    expect(sceneActions("draft", false)).toEqual({
+      unpublish: false,
+      publish: true,
+      republish: false,
+    });
   });
 });
 
@@ -154,7 +178,9 @@ describe("video 360°", () => {
 describe("directVideoUrl", () => {
   it("chỉ nhận link https trỏ thẳng tới file mp4", async () => {
     const { directVideoUrl } = await import("./video");
-    expect(directVideoUrl("https://cdn.example.com/mg5/cabin.mp4?v=2")).toBe("https://cdn.example.com/mg5/cabin.mp4?v=2");
+    expect(directVideoUrl("https://cdn.example.com/mg5/cabin.mp4?v=2")).toBe(
+      "https://cdn.example.com/mg5/cabin.mp4?v=2",
+    );
     expect(directVideoUrl("http://cdn.example.com/a.mp4")).toBe(null);
     expect(directVideoUrl("https://youtu.be/abc123")).toBe(null);
     expect(directVideoUrl('<iframe src="https://x.com/a.mp4"></iframe>')).toBe(null);
@@ -165,7 +191,10 @@ describe("directVideoUrl", () => {
 describe("link ngoài cho ảnh và mô hình", () => {
   it("kiểm tra https và đuôi tệp theo loại cảnh", async () => {
     const { checkMediaLink } = await import("./immersive");
-    expect(checkMediaLink("panorama", " https://cdn.example.com/mg5/red.jpg ")).toEqual({ ok: true, url: "https://cdn.example.com/mg5/red.jpg" });
+    expect(checkMediaLink("panorama", " https://cdn.example.com/mg5/red.jpg ")).toEqual({
+      ok: true,
+      url: "https://cdn.example.com/mg5/red.jpg",
+    });
     expect(checkMediaLink("panorama", "https://cdn.example.com/a.png").ok).toBe(false);
     expect(checkMediaLink("photo", "https://cdn.example.com/a.PNG").ok).toBe(true);
     expect(checkMediaLink("model", "https://cdn.example.com/a.glb?v=1").ok).toBe(true);
@@ -183,21 +212,32 @@ describe("link ngoài cho ảnh và mô hình", () => {
 });
 
 describe("link Google Drive", () => {
-  const share = "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=drive_link";
+  const share =
+    "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=drive_link";
   it("lấy mã tệp từ các dạng link Drive", async () => {
     const { driveFileId } = await import("./immersive");
     expect(driveFileId(share)).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz012345");
-    expect(driveFileId("https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345")).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz012345");
-    expect(driveFileId("https://example.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")).toBe(null);
+    expect(driveFileId("https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz012345")).toBe(
+      "1AbCdEfGhIjKlMnOpQrStUvWxYz012345",
+    );
+    expect(driveFileId("https://example.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view")).toBe(
+      null,
+    );
     expect(driveFileId("https://drive.google.com/drive/folders/")).toBe(null);
   });
   it("ảnh lấy bản thu nhỏ theo chiều ngang; mô hình không nhận link Drive", async () => {
     const { sceneLink, linkPanoWidth, checkMediaLink } = await import("./immersive");
     const meta = { linkUrl: share, linkWidth: 8192 };
     expect(checkMediaLink("panorama", share).ok).toBe(true);
-    expect(sceneLink("panorama", meta)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096");
-    expect(sceneLink("photo", meta)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w1600");
-    expect(sceneLink("photo", meta, 4096)).toBe("https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096");
+    expect(sceneLink("panorama", meta)).toBe(
+      "https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096",
+    );
+    expect(sceneLink("photo", meta)).toBe(
+      "https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w1600",
+    );
+    expect(sceneLink("photo", meta, 4096)).toBe(
+      "https://lh3.googleusercontent.com/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345=w4096",
+    );
     expect(checkMediaLink("model", share).ok).toBe(false);
     expect(sceneLink("model", meta)).toBe(null);
     expect(linkPanoWidth(meta)).toBe(4096);
@@ -234,26 +274,46 @@ describe("lời giới thiệu cảnh 360°", () => {
     expect(checkAudioFile({ name: "a.mp3", type: "audio/mpeg", size: 300_000 }).ok).toBe(true);
     expect(checkAudioFile({ name: "a.m4a", type: "", size: 300_000 }).ok).toBe(true);
     expect(checkAudioFile({ name: "a.wav", type: "audio/wav", size: 300_000 }).ok).toBe(false);
-    expect(checkAudioFile({ name: "a.mp3", type: "audio/mpeg", size: 6 * 1024 * 1024 }).ok).toBe(false);
+    expect(checkAudioFile({ name: "a.mp3", type: "audio/mpeg", size: 6 * 1024 * 1024 }).ok).toBe(
+      false,
+    );
   });
 });
 
 describe("mức ảnh 360° và link giọng nói", () => {
-  const scene = { id: "s", title: "", url: "d", width: 4096, hotspots: [], previewUrl: "p", previewWidth: 640, hdUrl: "h", hdWidth: 8192, xhdUrl: "x", xhdWidth: 12000 };
+  const scene = {
+    id: "s",
+    title: "",
+    url: "d",
+    width: 4096,
+    hotspots: [],
+    previewUrl: "p",
+    previewWidth: 640,
+    hdUrl: "h",
+    hdWidth: 8192,
+    xhdUrl: "x",
+    xhdWidth: 12000,
+  };
   it("điện thoại nạp tới 8192px, máy tính nạp thêm bản 12000px", async () => {
     const { panoLevels } = await import("../components/immersive/PanoramaViewer");
     const widths = (o) => panoLevels(scene, o).map((l) => l.width);
     expect(widths({ maxTex: 16384, coarse: true, saveData: false })).toEqual([640, 4096, 8192]);
-    expect(widths({ maxTex: 16384, coarse: false, saveData: false })).toEqual([640, 4096, 8192, 12000]);
+    expect(widths({ maxTex: 16384, coarse: false, saveData: false })).toEqual([
+      640, 4096, 8192, 12000,
+    ]);
     expect(widths({ maxTex: 4096, coarse: true, saveData: false })).toEqual([640, 4096]);
     expect(widths({ maxTex: 16384, coarse: false, saveData: true })).toEqual([640, 4096]);
   });
   it("link giọng nói: https .mp3/.m4a, không nhận Google Drive", async () => {
     const { checkAudioLink, sceneAudioLink } = await import("./immersive");
     expect(checkAudioLink("https://cdn.example.com/mg5.mp3").ok).toBe(true);
-    expect(checkAudioLink("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view").ok).toBe(false);
+    expect(
+      checkAudioLink("https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view").ok,
+    ).toBe(false);
     expect(checkAudioLink("https://cdn.example.com/mg5.wav").ok).toBe(false);
-    expect(sceneAudioLink({ audioUrl: "https://cdn.example.com/mg5.m4a" })).toBe("https://cdn.example.com/mg5.m4a");
+    expect(sceneAudioLink({ audioUrl: "https://cdn.example.com/mg5.m4a" })).toBe(
+      "https://cdn.example.com/mg5.m4a",
+    );
     expect(sceneAudioLink({})).toBe(null);
   });
 });

@@ -16,13 +16,9 @@ import { CutProductButton, PasteBar } from "@/components/admin/CutPaste";
 import { EditButton, externalImage } from "@/components/admin/EditDialogs";
 import { ProductPrice } from "@/components/ProductPrice";
 import { ProductListNote } from "@/components/ProductListNote";
+import { productDetailUrl } from "@/lib/carPage";
 import { withCatalogSource } from "@/lib/catalogSource";
-import {
-  DETAIL_LINK_LABEL,
-  PRICE_NOTE,
-  seriesDescription,
-  seriesTitle,
-} from "@/lib/catalogCopy";
+import { DETAIL_LINK_LABEL, PRICE_NOTE, seriesDescription, seriesTitle } from "@/lib/catalogCopy";
 import { ProductActions } from "@/components/catalog/WorkflowProvider";
 import { ProductMedia } from "@/components/catalog/ProductMedia";
 import { PageSkeleton } from "@/components/CatalogSkeleton";
@@ -83,9 +79,7 @@ function SeriesPage() {
       <RememberVehicle path={`/c/${params.categoryId}/${params.seriesId}`} name={series.name} />
       <PageHeader title={series.name} captureProducts={products} />
       {products.length > 0 ? (
-        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">
-          {PRICE_NOTE}
-        </p>
+        <p className="px-3 pt-3 text-center text-xs text-muted-foreground">{PRICE_NOTE}</p>
       ) : null}
 
       <div className="sk-product-list space-y-6 p-3 pb-8">
@@ -110,22 +104,13 @@ function SeriesPage() {
               <ProductActions id={p.dbId} name={p.name} />
               <ProductMedia src={p.image} name={p.name} price={p.price} salePrice={p.salePrice} />
 
-              {p.detailUrl ? (
-                <a
-                  href={withCatalogSource(p.detailUrl)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 sk-shimmer lux-cta px-3 py-3 text-center text-sm font-semibold"
-                >
-                  {DETAIL_LINK_LABEL}
-                  <ExternalLink className="size-3.5 shrink-0" />
-                </a>
-              ) : null}
+              <ProductDetailLink
+                href={productDetailUrl(p.detailUrl, params.categoryId, params.seriesId)}
+              />
               <div className="px-3 py-3">
                 <ProductPrice
                   price={p.price}
                   salePrice={p.salePrice}
-                  salePriceVat={p.installPrice}
                   dealerPrice={dealerPrices[p.dbId] ?? p.dealerPrice}
                   dealerPriceVat={dealerPricesVat[p.dbId] ?? null}
                   canViewDealerPrice={canViewDealerPrice}
@@ -164,7 +149,6 @@ function SeriesPage() {
             Chưa có sản phẩm cho {series.name}.
           </p>
         ) : null}
-
       </div>
 
       <ImmersiveSection
@@ -187,5 +171,20 @@ function SeriesPage() {
         </>
       ) : null}
     </div>
+  );
+}
+
+function ProductDetailLink({ href }: { href: string | null }) {
+  if (!href) return null;
+  return (
+    <a
+      href={withCatalogSource(href)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex items-center justify-center gap-1.5 sk-shimmer lux-cta px-3 py-3 text-center text-sm font-semibold"
+    >
+      {DETAIL_LINK_LABEL}
+      <ExternalLink className="size-3.5 shrink-0" />
+    </a>
   );
 }

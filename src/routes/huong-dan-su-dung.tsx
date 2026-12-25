@@ -14,7 +14,7 @@ import {
 const SOURCE =
   "https://sklight.vn/huong-dan-su-dung-led-vien-noi-that-s2pro-led-noi-that-theo-xe-sk-ambient-light";
 const ACTIVATE = "https://sklight.vn/kich-hoat-bao-hanh/";
-const APK ="https://drive.google.com/file/d/1y5N5KfUkba5K_pJpjMR5VSEOl2JHhsWD/view?usp=drive_link";
+const APK = "https://drive.google.com/file/d/1y5N5KfUkba5K_pJpjMR5VSEOl2JHhsWD/view?usp=drive_link";
 const IOS = "https://apps.apple.com/vn/search?term=SK%20Ambient%20Light";
 
 /** Link mặc định nếu admin chưa đặt đường dẫn riêng. */
@@ -33,7 +33,8 @@ export const Route = createFileRoute("/huong-dan-su-dung")({
       { title: "Hướng dẫn sử dụng LED SK Ambient Light" },
       {
         name: "description",
-        content: "4 bước kích hoạt, tải ứng dụng, kết nối và sử dụng LED nội thất SK Ambient Light.",
+        content:
+          "4 bước kích hoạt, tải ứng dụng, kết nối và sử dụng LED nội thất SK Ambient Light.",
       },
       { property: "og:title", content: "Hướng dẫn sử dụng LED SK Ambient Light" },
       {
@@ -94,9 +95,7 @@ function GuidePage() {
             decoding="async"
             className="h-auto w-full rounded-lg"
           />
-          <LinkBtn href={withCatalogSource(ACTIVATE)}>
-            Mở trang Kích hoạt bảo hành
-          </LinkBtn>
+          <LinkBtn href={withCatalogSource(ACTIVATE)}>Mở trang Kích hoạt bảo hành</LinkBtn>
         </Step>
         <Step n={2} title="Tải ứng dụng SK Ambient Light">
           <p>iPhone: mở App Store, tìm "SK Ambient Light" và cài đặt.</p>

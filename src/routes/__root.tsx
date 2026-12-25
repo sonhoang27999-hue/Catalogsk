@@ -30,8 +30,8 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Không tìm thấy trang</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Trang này không có hoặc đã đổi địa chỉ. Chọn lại hãng xe ở trang chủ, hoặc xem bộ đèn
-          dùng chung lắp được mọi xe.
+          Trang này không có hoặc đã đổi địa chỉ. Chọn lại hãng xe ở trang chủ, hoặc xem bộ đèn dùng
+          chung lắp được mọi xe.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
@@ -171,7 +171,11 @@ function RootComponent() {
   useAccessLog();
   // Trang quản trị dùng toàn bộ chiều rộng màn hình (desktop), không dùng khung mobile 480px.
   const isFullWidth = pathname.startsWith("/admin") || pathname.startsWith("/auth");
-  const isCatalog = pathname === "/" || pathname.startsWith("/c/") || pathname.startsWith("/chia-se/") || pathname === "/yeu-thich";
+  const isCatalog =
+    pathname === "/" ||
+    pathname.startsWith("/c/") ||
+    pathname.startsWith("/chia-se/") ||
+    pathname === "/yeu-thich";
 
   // Đăng nhập/đăng xuất làm thay đổi quyền xem giá nhập → nạp lại dữ liệu catalog.
   useEffect(() => {
@@ -197,33 +201,33 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <WorkflowProvider>
-      <ThemeApplier />
-      <HomeScreenInvite />
-      {isCatalog ? (
-        <PublicCatalogShell pathname={pathname}>
-          <Outlet />
-        </PublicCatalogShell>
-      ) : isFullWidth ? (
-        <div className="min-h-screen bg-background">
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </div>
-      ) : (
-        <>
-          {/* Điện thoại/tablet: khung 480px như cũ. Desktop: khung app nổi trên nền gradient. */}
-          <div className="min-h-screen lux-ambient lg:flex lg:items-start lg:justify-center lg:bg-[radial-gradient(120%_120%_at_50%_0%,color-mix(in_oklab,var(--brand)_18%,var(--background))_0%,var(--background)_60%)] lg:py-8">
-            <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-background shadow-sm lg:min-h-[calc(100vh-4rem)] lg:overflow-clip lg:rounded-[28px] lg:lux-frame">
-              <div className="flex-1 pb-4">
-                <Outlet />
-              </div>
-              {/* sticky trong khung (không fixed): nội dung dài không lòi ra dưới chân trang trên máy tính. */}
-              <footer className="sticky bottom-0 z-50 border-t border-border bg-background pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-center text-[11px] font-medium tracking-wide text-muted-foreground">
-                ~ Sản phẩm do SK Ambient Light Luxury phát triển ~
-              </footer>
-            </div>
+        <ThemeApplier />
+        <HomeScreenInvite />
+        {isCatalog ? (
+          <PublicCatalogShell pathname={pathname}>
+            <Outlet />
+          </PublicCatalogShell>
+        ) : isFullWidth ? (
+          <div className="min-h-screen bg-background">
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
           </div>
-        </>
-      )}
+        ) : (
+          <>
+            {/* Điện thoại/tablet: khung 480px như cũ. Desktop: khung app nổi trên nền gradient. */}
+            <div className="min-h-screen lux-ambient lg:flex lg:items-start lg:justify-center lg:bg-[radial-gradient(120%_120%_at_50%_0%,color-mix(in_oklab,var(--brand)_18%,var(--background))_0%,var(--background)_60%)] lg:py-8">
+              <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-background shadow-sm lg:min-h-[calc(100vh-4rem)] lg:overflow-clip lg:rounded-[28px] lg:lux-frame">
+                <div className="flex-1 pb-4">
+                  <Outlet />
+                </div>
+                {/* sticky trong khung (không fixed): nội dung dài không lòi ra dưới chân trang trên máy tính. */}
+                <footer className="sticky bottom-0 z-50 border-t border-border bg-background pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-center text-[11px] font-medium tracking-wide text-muted-foreground">
+                  ~ Sản phẩm do SK Ambient Light Luxury phát triển ~
+                </footer>
+              </div>
+            </div>
+          </>
+        )}
       </WorkflowProvider>
       <Toaster position="top-center" />
     </QueryClientProvider>

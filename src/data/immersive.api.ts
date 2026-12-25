@@ -174,15 +174,25 @@ export async function updateScene(
   if (patch.hotspots !== undefined) row["hotspots"] = patch.hotspots;
   if (patch.led !== undefined) row["led_presets"] = patch.led;
   if (patch.meta !== undefined) row["meta"] = patch.meta;
-  const { error } = await supabase.from("immersive_scenes").update(row as never).eq("id", id);
+  const { error } = await supabase
+    .from("immersive_scenes")
+    .update(row as never)
+    .eq("id", id);
   if (error) throw error;
 }
 
-export async function uploadDraft(sceneId: string, role: string, blob: Blob, ext: string): Promise<string> {
+export async function uploadDraft(
+  sceneId: string,
+  role: string,
+  blob: Blob,
+  ext: string,
+): Promise<string> {
   const path = `${sceneId}/${role}-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage
-    .from(DRAFT_BUCKET)
-    .upload(path, blob, { contentType: blob.type || "application/octet-stream", upsert: false, cacheControl: "31536000" });
+  const { error } = await supabase.storage.from(DRAFT_BUCKET).upload(path, blob, {
+    contentType: blob.type || "application/octet-stream",
+    upsert: false,
+    cacheControl: "31536000",
+  });
   if (error) throw error;
   return path;
 }

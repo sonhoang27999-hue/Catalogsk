@@ -9,7 +9,12 @@ import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { confirmWarnings } from "@/lib/productChecks";
 import { parsePriceWorkbook } from "@/lib/priceSheet";
-import { analyzePriceRows, applyPriceRows, type DiffStatus, type PriceDiff } from "@/data/import.api";
+import {
+  analyzePriceRows,
+  applyPriceRows,
+  type DiffStatus,
+  type PriceDiff,
+} from "@/data/import.api";
 import { useRefreshCatalog } from "@/hooks/useRefreshCatalog";
 import { Button } from "@/components/ui/button";
 
@@ -106,7 +111,9 @@ export function ExcelImport() {
 
   const run = useMutation({
     mutationFn: async () => {
-      const warnings = chosen.flatMap(d => d.warnings.map(w => `${d.row.brand} / ${d.row.model} / ${d.row.productName}: ${w}`));
+      const warnings = chosen.flatMap((d) =>
+        d.warnings.map((w) => `${d.row.brand} / ${d.row.model} / ${d.row.productName}: ${w}`),
+      );
       if (!confirmWarnings(warnings)) throw new Error("Đã hủy nhập dữ liệu.");
       return applyPriceRows(chosen, (done) => setProgress(done));
     },
@@ -140,7 +147,9 @@ export function ExcelImport() {
         }}
       />
 
-      {reading ? <p className="mt-2 text-xs text-muted-foreground">Đang đối chiếu dữ liệu…</p> : null}
+      {reading ? (
+        <p className="mt-2 text-xs text-muted-foreground">Đang đối chiếu dữ liệu…</p>
+      ) : null}
 
       {diffs.length > 0 ? (
         <div className="mt-3 space-y-3">
@@ -219,7 +228,11 @@ export function ExcelImport() {
                       </span>
                     </div>
                     <p className="mt-0.5 truncate text-muted-foreground">{d.row.productName}</p>
-                    {d.warnings.map((warning,i) => <p key={i} className="mt-1 text-gold">⚠ {warning}</p>)}
+                    {d.warnings.map((warning, i) => (
+                      <p key={i} className="mt-1 text-gold">
+                        ⚠ {warning}
+                      </p>
+                    ))}
                     <div className="mt-1 space-y-0.5 tabular-nums text-muted-foreground">
                       <PriceLine
                         label="Niêm yết"
@@ -240,7 +253,7 @@ export function ExcelImport() {
                         isNew={d.status === "new"}
                       />
                       <PriceLine
-                        label="Giá nhập gồm VAT"
+                        label="Giá nhập gồm VAT 10%"
                         before={d.current?.dealerPriceVat ?? null}
                         after={d.row.dealerPriceVat}
                         isNew={d.status === "new"}

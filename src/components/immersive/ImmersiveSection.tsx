@@ -6,7 +6,19 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Box, ExternalLink, Expand, Images, Minimize, Orbit, Play, Settings2, SplitSquareHorizontal, Volume2, VolumeX } from "lucide-react";
+import {
+  Box,
+  ExternalLink,
+  Expand,
+  Images,
+  Minimize,
+  Orbit,
+  Play,
+  Settings2,
+  SplitSquareHorizontal,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useAdmin } from "@/hooks/useAdmin";
 import {
   PUBLIC_BUCKET,
@@ -17,12 +29,26 @@ import {
   type ImmersiveScene,
   type ImmersiveScope,
 } from "@/data/immersive.api";
-import { driveFileId, isVideo360, linkPanoWidth, sceneAudioLink, sceneHasMedia, sceneLink, LIMITS, PANO_LED_TAGS, pickSceneForTag, mapSceneForNavigation } from "@/lib/immersive";
+import {
+  driveFileId,
+  isVideo360,
+  linkPanoWidth,
+  sceneAudioLink,
+  sceneHasMedia,
+  sceneLink,
+  LIMITS,
+  PANO_LED_TAGS,
+  pickSceneForTag,
+  mapSceneForNavigation,
+} from "@/lib/immersive";
 import { hasWebGL } from "@/lib/webgl";
 import { LazyEmbed } from "@/components/LazyEmbed";
 import { directVideoUrl, isVerticalUrl, toEmbedUrl, youtubeId, youtubeWatchUrl } from "@/lib/video";
 import { CompareSlider } from "./CompareSlider";
 import { PhotoZoom } from "./PhotoZoom";
+
+// Khối so sánh trước/sau đang tắt; đổi thành true để hiện lại.
+const SHOW_COMPARE: boolean = false;
 
 const PanoramaViewer = lazy(() => import("./PanoramaViewer"));
 const ModelViewer = lazy(() => import("./ModelViewer"));
@@ -74,14 +100,22 @@ export function ImmersiveSection({
   const published = useMemo(
     () =>
       (scenesQ.data ?? []).filter(
-        (s) => s.status === "published" && sceneHasMedia(s.kind, s.publishedMedia, s.videoUrl, s.meta),
+        (s) =>
+          s.status === "published" && sceneHasMedia(s.kind, s.publishedMedia, s.videoUrl, s.meta),
       ),
     [scenesQ.data],
   );
 
   const urlsQ = useQuery({
-    queryKey: ["immersive-urls", published.map((s) => mediaPaths(s.publishedMedia).join(",")).join("|")],
-    queryFn: () => signPaths(PUBLIC_BUCKET, published.flatMap((s) => mediaPaths(s.publishedMedia))),
+    queryKey: [
+      "immersive-urls",
+      published.map((s) => mediaPaths(s.publishedMedia).join(",")).join("|"),
+    ],
+    queryFn: () =>
+      signPaths(
+        PUBLIC_BUCKET,
+        published.flatMap((s) => mediaPaths(s.publishedMedia)),
+      ),
     enabled: published.length > 0,
     staleTime: 5 * 3600_000,
   });
@@ -145,17 +179,42 @@ function ImmersiveStage({
           Trải nghiệm thực tế trên xe
         </h2>
       </div>
-      {pano.length ? (<div className="space-y-2"><h3 className="flex items-center gap-1.5 text-sm font-semibold"><Orbit className="size-4 text-primary" />360°</h3><PanoramaTab scenes={pano} url={url} productName={productName} /></div>) : null}
-      {models.length ? (<div className="space-y-2"><h3 className="flex items-center gap-1.5 text-sm font-semibold"><Box className="size-4 text-primary" />3D</h3><ModelTab scenes={models} url={url} productName={productName} /></div>) : null}
+      {pano.length ? (
+        <div className="space-y-2">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+            <Orbit className="size-4 text-primary" />
+            360°
+          </h3>
+          <PanoramaTab scenes={pano} url={url} productName={productName} />
+        </div>
+      ) : null}
+      {models.length ? (
+        <div className="space-y-2">
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+            <Box className="size-4 text-primary" />
+            3D
+          </h3>
+          <ModelTab scenes={models} url={url} productName={productName} />
+        </div>
+      ) : null}
       {media.length ? (
         <div className="space-y-3">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold"><Images className="size-4 text-primary" />Ảnh & video</h3>
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+            <Images className="size-4 text-primary" />
+            Ảnh & video
+          </h3>
           {media.map((s) => (
             <figure key={s.id} className="sk-edge overflow-hidden rounded-lg bg-card">
               {s.kind === "photo" ? (
                 <PhotoZoom
-                  src={sceneLink(s.kind, s.meta) ?? url(s.publishedMedia.display ?? s.publishedMedia.original)}
-                  zoomSrc={sceneLink(s.kind, s.meta, LIMITS.photoZoomWidth) ?? url(s.publishedMedia.original)}
+                  src={
+                    sceneLink(s.kind, s.meta) ??
+                    url(s.publishedMedia.display ?? s.publishedMedia.original)
+                  }
+                  zoomSrc={
+                    sceneLink(s.kind, s.meta, LIMITS.photoZoomWidth) ??
+                    url(s.publishedMedia.original)
+                  }
                   alt={s.title || "Ảnh lắp đặt thực tế"}
                 />
               ) : s.publishedMedia.original && isVideo360(s.meta) ? (
@@ -164,7 +223,9 @@ function ImmersiveStage({
                   label="Kéo hoặc vuốt để xoay nhìn quanh"
                   activateLabel="Xem video 360°"
                 >
-                  {(onError) => <Video360Viewer url={url(s.publishedMedia.original) ?? ""} onError={onError} />}
+                  {(onError) => (
+                    <Video360Viewer url={url(s.publishedMedia.original) ?? ""} onError={onError} />
+                  )}
                 </ViewerFrame>
               ) : s.publishedMedia.original ? (
                 <video
@@ -181,7 +242,9 @@ function ImmersiveStage({
                   label="Kéo hoặc vuốt để xoay nhìn quanh"
                   activateLabel="Xem video 360°"
                 >
-                  {(onError) => <Video360Viewer url={directVideoUrl(s.videoUrl) ?? ""} onError={onError} />}
+                  {(onError) => (
+                    <Video360Viewer url={directVideoUrl(s.videoUrl) ?? ""} onError={onError} />
+                  )}
                 </ViewerFrame>
               ) : directVideoUrl(s.videoUrl) ? (
                 <video
@@ -195,14 +258,18 @@ function ImmersiveStage({
               ) : isVideo360(s.meta) && youtubeId(s.videoUrl) ? (
                 <YouTube360Link id={youtubeId(s.videoUrl) ?? ""} title={s.title} />
               ) : toEmbedUrl(s.videoUrl) ? (
-                <LazyEmbed src={toEmbedUrl(s.videoUrl) ?? ""} title={s.title || "Video"} vertical={isVerticalUrl(s.videoUrl)} />
+                <LazyEmbed
+                  src={toEmbedUrl(s.videoUrl) ?? ""}
+                  title={s.title || "Video"}
+                  vertical={isVerticalUrl(s.videoUrl)}
+                />
               ) : null}
               <Caption scene={s} productName={productName} />
             </figure>
           ))}
         </div>
       ) : null}
-      {false && compare.length ? (
+      {SHOW_COMPARE && compare.length ? (
         <div className="space-y-3">
           {compare.map((s) => (
             <figure key={s.id} className="sk-edge overflow-hidden rounded-lg bg-card">
@@ -220,7 +287,13 @@ function ImmersiveStage({
   );
 }
 
-function Caption({ scene, productName }: { scene: ImmersiveScene; productName: (id: string | null) => string | null }) {
+function Caption({
+  scene,
+  productName,
+}: {
+  scene: ImmersiveScene;
+  productName: (id: string | null) => string | null;
+}) {
   const product = productName(scene.productId);
   if (!scene.title && !scene.caption && !product) return null;
   return (
@@ -287,7 +360,9 @@ export function ViewerFrame({
 
   const activate = () => {
     if (!hasWebGL()) {
-      setError("Trình duyệt/thiết bị này không hỗ trợ WebGL nên chưa xem được. Hãy thử Chrome hoặc Safari mới nhất.");
+      setError(
+        "Trình duyệt/thiết bị này không hỗ trợ WebGL nên chưa xem được. Hãy thử Chrome hoặc Safari mới nhất.",
+      );
       return;
     }
     setError(null);
@@ -305,10 +380,23 @@ export function ViewerFrame({
       }
     >
       {poster ? (
-        <img src={poster} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover opacity-70" />
+        <img
+          src={poster}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover opacity-70"
+        />
       ) : null}
       {active && !error ? (
-        <Suspense fallback={<p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">Đang mở trình xem…</p>}>
+        <Suspense
+          fallback={
+            <p className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
+              Đang mở trình xem…
+            </p>
+          }
+        >
           {children((m) => setError(m))}
         </Suspense>
       ) : (
@@ -323,14 +411,28 @@ export function ViewerFrame({
               {activateLabel}
             </button>
             <p className="mt-2 text-xs text-muted-foreground">{label}</p>
-            {error ? <p role="alert" className="mt-2 text-xs text-destructive">{error}</p> : null}
+            {error ? (
+              <p role="alert" className="mt-2 text-xs text-destructive">
+                {error}
+              </p>
+            ) : null}
           </div>
         </div>
       )}
       {active && error ? (
-        <div role="alert" className="absolute inset-x-3 top-3 rounded-md bg-background/90 p-2 text-center text-xs text-destructive">
+        <div
+          role="alert"
+          className="absolute inset-x-3 top-3 rounded-md bg-background/90 p-2 text-center text-xs text-destructive"
+        >
           {error}{" "}
-          <button type="button" className="underline" onClick={() => { setError(null); setActive(false); }}>
+          <button
+            type="button"
+            className="underline"
+            onClick={() => {
+              setError(null);
+              setActive(false);
+            }}
+          >
             Thử lại
           </button>
         </div>
@@ -379,11 +481,19 @@ function PanoramaTab({
   const data = useMemo(
     () =>
       scenes.map((s) => {
-        const hotspots = s.panoHotspots.filter((h) => !h.targetSceneId || scenes.some((x) => x.id === h.targetSceneId));
+        const hotspots = s.panoHotspots.filter(
+          (h) => !h.targetSceneId || scenes.some((x) => x.id === h.targetSceneId),
+        );
         const link = sceneLink(s.kind, s.meta);
         // Ảnh qua link ngoài: một mức duy nhất, đúng kích thước đã đo lúc lưu.
         if (link) {
-          const base = { id: s.id, title: s.title, url: link, width: linkPanoWidth(s.meta), hotspots };
+          const base = {
+            id: s.id,
+            title: s.title,
+            url: link,
+            width: linkPanoWidth(s.meta),
+            hotspots,
+          };
           // Drive tự thu nhỏ theo yêu cầu: thêm bản xem nhanh và bản nét (bản nét chỉ nạp trên máy tính).
           if (!driveFileId(String(s.meta["linkUrl"]))) return base;
           const full = Number(s.meta["linkWidth"]) || 0;
@@ -392,9 +502,14 @@ function PanoramaTab({
             previewUrl: sceneLink(s.kind, s.meta, LIMITS.posterWidth) ?? undefined,
             previewWidth: LIMITS.posterWidth,
             ...(full > base.width
-              ? { hdUrl: sceneLink(s.kind, s.meta, Math.min(full, 8192)) ?? undefined, hdWidth: Math.min(full, 8192) }
+              ? {
+                  hdUrl: sceneLink(s.kind, s.meta, Math.min(full, 8192)) ?? undefined,
+                  hdWidth: Math.min(full, 8192),
+                }
               : {}),
-            ...(full > 8192 ? { xhdUrl: sceneLink(s.kind, s.meta, full) ?? undefined, xhdWidth: full } : {}),
+            ...(full > 8192
+              ? { xhdUrl: sceneLink(s.kind, s.meta, full) ?? undefined, xhdWidth: full }
+              : {}),
           };
         }
         return {
@@ -405,15 +520,22 @@ function PanoramaTab({
           hotspots,
           previewUrl: url(s.publishedMedia.poster),
           previewWidth: Math.min(LIMITS.posterWidth, Number(s.meta["width"]) || LIMITS.posterWidth),
-          hdUrl: Number(s.meta["bytes"]) <= 20 * 1024 * 1024 ? url(s.publishedMedia.original) : undefined,
+          hdUrl:
+            Number(s.meta["bytes"]) <= 20 * 1024 * 1024
+              ? url(s.publishedMedia.original)
+              : undefined,
           hdWidth: Number(s.meta["width"]) || undefined,
         };
       }),
     [scenes, url],
   );
   const scene = scenes.find((s) => s.id === current) ?? scenes[0]!;
-  const tagOf = (s: ImmersiveScene) => (typeof s.meta["ledTag"] === "string" ? (s.meta["ledTag"] as string) : "");
-  const tagged = useMemo(() => scenes.map((s) => ({ id: s.id, title: s.title, tag: tagOf(s) })), [scenes]);
+  const tagOf = (s: ImmersiveScene) =>
+    typeof s.meta["ledTag"] === "string" ? (s.meta["ledTag"] as string) : "";
+  const tagged = useMemo(
+    () => scenes.map((s) => ({ id: s.id, title: s.title, tag: tagOf(s) })),
+    [scenes],
+  );
   const curTagged = tagged.find((t) => t.id === scene.id)!;
   const tags = PANO_LED_TAGS.filter((t) => tagged.some((s) => s.tag === t.id));
   const currentRef = useRef(current);
@@ -423,8 +545,12 @@ function PanoramaTab({
     const tagById = new Map(tagged.map((t) => [t.id, t.tag]));
     const curTag = tagById.get(current) ?? "";
     const groups = new Map<string, ImmersiveScene[]>();
-    for (const s of scenes) groups.set(s.title || s.id, [...(groups.get(s.title || s.id) ?? []), s]);
-    return [...groups.values()].map((g) => g.find((s) => s.id === current) ?? g.find((s) => tagById.get(s.id) === curTag) ?? g[0]!);
+    for (const s of scenes)
+      groups.set(s.title || s.id, [...(groups.get(s.title || s.id) ?? []), s]);
+    return [...groups.values()].map(
+      (g) =>
+        g.find((s) => s.id === current) ?? g.find((s) => tagById.get(s.id) === curTag) ?? g[0]!,
+    );
   }, [scenes, tagged, current]);
   // Lời giới thiệu: phát khi khách bấm mở trình xem; đổi góc thì phát lời của góc mới (nếu có).
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -465,7 +591,9 @@ function PanoramaTab({
               >
                 <span className="size-2.5 rounded-full" style={{ background: t.color }} />
                 {t.label}
-                {target ? null : <span className="text-[10px] text-muted-foreground">· Chưa có ảnh góc này</span>}
+                {target ? null : (
+                  <span className="text-[10px] text-muted-foreground">· Chưa có ảnh góc này</span>
+                )}
               </button>
             );
           })}
@@ -474,9 +602,15 @@ function PanoramaTab({
       <ViewerFrame
         poster={
           url(scenes[0]!.publishedMedia.poster) ??
-          (driveFileId(String(scenes[0]!.meta["linkUrl"] ?? "")) ? (sceneLink("panorama", scenes[0]!.meta, LIMITS.posterWidth) ?? undefined) : undefined)
+          (driveFileId(String(scenes[0]!.meta["linkUrl"] ?? ""))
+            ? (sceneLink("panorama", scenes[0]!.meta, LIMITS.posterWidth) ?? undefined)
+            : undefined)
         }
-        label={audioUrl ? "Có lời giới thiệu bằng giọng nói · kéo, vuốt để xoay" : "Kéo, vuốt hoặc chụm để xoay và phóng to"}
+        label={
+          audioUrl
+            ? "Có lời giới thiệu bằng giọng nói · kéo, vuốt để xoay"
+            : "Kéo, vuốt hoặc chụm để xoay và phóng to"
+        }
         activateLabel="Xem cabin 360°"
         onActivate={() => {
           setOpened(true);
@@ -497,7 +631,10 @@ function PanoramaTab({
             ) : null}
             {angles.length > 1 ? (
               // Nằm trên nút "Xoay theo điện thoại" ở góc dưới, để đổi góc ngay cả khi toàn màn hình.
-              <div className="absolute inset-x-2 bottom-14 z-10 flex gap-1.5 overflow-x-auto" aria-label="Chọn góc nhìn">
+              <div
+                className="absolute inset-x-2 bottom-14 z-10 flex gap-1.5 overflow-x-auto"
+                aria-label="Chọn góc nhìn"
+              >
                 {angles.map((s, i) => (
                   <button
                     key={s.id}
@@ -505,7 +642,9 @@ function PanoramaTab({
                     aria-pressed={s.id === current}
                     onClick={() => setCurrent(s.id)}
                     className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium backdrop-blur ${
-                      s.id === current ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground"
+                      s.id === current
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-background/80 text-foreground"
                     }`}
                   >
                     {s.title || `Góc ${i + 1}`}
@@ -517,7 +656,12 @@ function PanoramaTab({
         }
       >
         {(onError) => (
-          <PanoramaViewer scenes={data} currentId={current} onSceneChange={onSceneChange} onError={onError} />
+          <PanoramaViewer
+            scenes={data}
+            currentId={current}
+            onSceneChange={onSceneChange}
+            onError={onError}
+          />
         )}
       </ViewerFrame>
       {audioUrl ? (
@@ -540,7 +684,9 @@ function PanoramaTab({
               aria-pressed={s.id === current}
               onClick={() => setCurrent(s.id)}
               className={`shrink-0 rounded-md border px-2.5 py-1 text-xs ${
-                s.id === current ? "border-primary text-primary" : "border-border text-muted-foreground"
+                s.id === current
+                  ? "border-primary text-primary"
+                  : "border-border text-muted-foreground"
               }`}
             >
               {s.title || `Góc ${i + 1}`}
@@ -590,7 +736,9 @@ function ModelTab({
               aria-pressed={s.id === current}
               onClick={() => setCurrent(s.id)}
               className={`shrink-0 rounded-md border px-2.5 py-1 text-xs ${
-                s.id === current ? "border-primary text-primary" : "border-border text-muted-foreground"
+                s.id === current
+                  ? "border-primary text-primary"
+                  : "border-border text-muted-foreground"
               }`}
             >
               {s.title || `Mô hình ${i + 1}`}

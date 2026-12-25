@@ -48,9 +48,30 @@ const LED: LedPreset = {
   materials: ["LED_Dash", "LED_Door_L", "LED_Door_R", "LED_Footwell", "LED_Roof"],
   colors: ["#bf5af2", "#0a84ff", "#ff375f", "#30d158", "#ffd60a", "#ffffff"],
   presets: [
-    { id: "p1", name: "Purple tĩnh", effect: "static", color: "#bf5af2", brightness: 1.5, zoneColors: {} },
-    { id: "p2", name: "Chạy đuổi tím", effect: "chase", color: "#bf5af2", brightness: 2, zoneColors: {} },
-    { id: "p3", name: "Cầu vồng", effect: "rainbow", color: "#bf5af2", brightness: 1.5, zoneColors: {} },
+    {
+      id: "p1",
+      name: "Purple tĩnh",
+      effect: "static",
+      color: "#bf5af2",
+      brightness: 1.5,
+      zoneColors: {},
+    },
+    {
+      id: "p2",
+      name: "Chạy đuổi tím",
+      effect: "chase",
+      color: "#bf5af2",
+      brightness: 2,
+      zoneColors: {},
+    },
+    {
+      id: "p3",
+      name: "Cầu vồng",
+      effect: "rainbow",
+      color: "#bf5af2",
+      brightness: 1.5,
+      zoneColors: {},
+    },
   ],
 };
 
@@ -75,7 +96,10 @@ export const Route = createFileRoute("/demo/immersive")({
   head: () => ({
     meta: [
       { title: "DEMO – SKLIGHT Immersive Viewer (dữ liệu thử nghiệm)" },
-      { name: "description", content: "Trang kiểm thử nội bộ 360°, so sánh và LED 3D bằng dữ liệu mô phỏng." },
+      {
+        name: "description",
+        content: "Trang kiểm thử nội bộ 360°, so sánh và LED 3D bằng dữ liệu mô phỏng.",
+      },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "DEMO – SKLIGHT Immersive Viewer" },
       { property: "og:description", content: "Trang kiểm thử nội bộ bằng dữ liệu mô phỏng." },
@@ -93,7 +117,10 @@ function DemoPage() {
   if (DEMO_OFF || !isPreviewHost(window.location.hostname))
     return (
       <div className="p-6 text-center text-muted-foreground">
-        Trang demo đang tắt. <Link to="/" className="underline">Về trang chủ</Link>
+        Trang demo đang tắt.{" "}
+        <Link to="/" className="underline">
+          Về trang chủ
+        </Link>
       </div>
     );
   return (
@@ -101,16 +128,26 @@ function DemoPage() {
       <div className="rounded-lg border-2 border-primary bg-card p-3 text-center">
         <p className="text-lg font-bold text-primary">DEMO / DỮ LIỆU THỬ NGHIỆM</p>
         <p className="text-xs text-muted-foreground">
-          SUV DEMO giả định. Toàn bộ ảnh và mô hình là mô phỏng 3D, không phải xe thật, không lưu vào dữ liệu catalog.
+          SUV DEMO giả định. Toàn bộ ảnh và mô hình là mô phỏng 3D, không phải xe thật, không lưu
+          vào dữ liệu catalog.
         </p>
       </div>
 
       <section className="space-y-2">
         <h2 className="font-semibold">1. Ảnh 360° + hotspot + toàn màn hình</h2>
-        <ViewerFrame poster={BASE + "demo-suv-poster.jpg"} label="DEMO 360°" activateLabel="Mở xem 360°">
+        <ViewerFrame
+          poster={BASE + "demo-suv-poster.jpg"}
+          label="DEMO 360°"
+          activateLabel="Mở xem 360°"
+        >
           {(onError) => (
             <Suspense fallback={null}>
-              <PanoramaViewer scenes={SCENES} currentId={scene} onSceneChange={setScene} onError={onError} />
+              <PanoramaViewer
+                scenes={SCENES}
+                currentId={scene}
+                onSceneChange={setScene}
+                onError={onError}
+              />
             </Suspense>
           )}
         </ViewerFrame>
@@ -118,15 +155,28 @@ function DemoPage() {
 
       <section className="space-y-2">
         <h2 className="font-semibold">2. So sánh trước / sau</h2>
-        <CompareSlider before={BASE + "demo-suv-before.jpg"} after={BASE + "demo-suv-after.jpg"} label="DEMO – kéo để so sánh" />
+        <CompareSlider
+          before={BASE + "demo-suv-before.jpg"}
+          after={BASE + "demo-suv-after.jpg"}
+          label="DEMO – kéo để so sánh"
+        />
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">3. Mô hình 3D + LED (tím, chạy đuổi, theo vùng)</h2>
-        <ViewerFrame poster={BASE + "demo-suv-poster.jpg"} label="DEMO 3D" activateLabel="Mở mô hình 3D">
+        <ViewerFrame
+          poster={BASE + "demo-suv-poster.jpg"}
+          label="DEMO 3D"
+          activateLabel="Mở mô hình 3D"
+        >
           {(onError) => (
             <Suspense fallback={null}>
-              <ModelViewer url={BASE + "demo-suv-cabin-led.glb"} hotspots={MODEL_HOTSPOTS} led={LED} onError={onError} />
+              <ModelViewer
+                url={BASE + "demo-suv-cabin-led.glb"}
+                hotspots={MODEL_HOTSPOTS}
+                led={LED}
+                onError={onError}
+              />
             </Suspense>
           )}
         </ViewerFrame>
@@ -134,12 +184,20 @@ function DemoPage() {
 
       <section className="space-y-2">
         <h2 className="font-semibold">4. Ảnh thực tế + phóng to</h2>
-        <PhotoZoom src={BASE + "demo-suv-cabin-360-preview.jpg"} zoomSrc={BASE + "demo-suv-cabin-360.jpg"} alt="DEMO – ảnh thực tế" />
+        <PhotoZoom
+          src={BASE + "demo-suv-cabin-360-preview.jpg"}
+          zoomSrc={BASE + "demo-suv-cabin-360.jpg"}
+          alt="DEMO – ảnh thực tế"
+        />
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">5. Video 360° (kéo để xoay)</h2>
-        <ViewerFrame poster={BASE + "demo-suv-poster.jpg"} label="DEMO video 360°" activateLabel="Xem video 360°">
+        <ViewerFrame
+          poster={BASE + "demo-suv-poster.jpg"}
+          label="DEMO video 360°"
+          activateLabel="Xem video 360°"
+        >
           {(onError) => (
             <Suspense fallback={null}>
               <Video360Viewer url={BASE + "demo-suv-cabin-360.mp4"} onError={onError} />
@@ -153,7 +211,9 @@ function DemoPage() {
         <ul className="space-y-1 text-sm">
           {FILES.map(([f, d]) => (
             <li key={f}>
-              <a href={BASE + f} download className="text-primary underline">{f}</a>
+              <a href={BASE + f} download className="text-primary underline">
+                {f}
+              </a>
               <span className="text-muted-foreground"> — {d}</span>
             </li>
           ))}

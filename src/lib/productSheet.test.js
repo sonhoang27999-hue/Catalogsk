@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { MAX_SIDE, sheetFileName, sheetImageUrls, sheetLayout, splitCommonName } from "./productSheet";
+import {
+  MAX_SIDE,
+  sheetFileName,
+  sheetImageUrls,
+  sheetLayout,
+  splitCommonName,
+} from "./productSheet";
 
 describe("sheetLayout", () => {
   test("mọi số lượng sản phẩm đều nằm trong giới hạn canvas của iPhone", () => {
@@ -26,7 +32,12 @@ describe("sheetLayout", () => {
 
 describe("splitCommonName", () => {
   test("đưa tên xe lặp lại lên tiêu đề, giữ tên món phụ", () => {
-    expect(splitCommonName(["Honda Civic - 20 chi tiết - Sao", "Honda Civic - Cốc nước", "Giọng nói AI"], "Civic")).toEqual({
+    expect(
+      splitCommonName(
+        ["Honda Civic - 20 chi tiết - Sao", "Honda Civic - Cốc nước", "Giọng nói AI"],
+        "Civic",
+      ),
+    ).toEqual({
       title: "Honda Civic",
       names: ["20 chi tiết - Sao", "Cốc nước", "Giọng nói AI"],
     });
@@ -53,6 +64,7 @@ describe("sheetImageUrls", () => {
 
 test("sheetFileName", () => {
   const at = new Date(2026, 11, 24, 9, 5, 7);
-  expect(sheetFileName("/c/honda/civic-gen-11", at)).toBe("sk-light-civic-gen-11-20261224-090507.jpg");
-  expect(sheetFileName("/", at)).toBe("sk-light-trang-chu-20261224-090507.jpg");
+  const stamp = "20261224-090507";
+  expect(sheetFileName("/c/honda/civic-gen-11", at)).toBe(`sk-light-civic-gen-11-${stamp}.jpg`);
+  expect(sheetFileName("/", at)).toBe(`sk-light-trang-chu-${stamp}.jpg`);
 });

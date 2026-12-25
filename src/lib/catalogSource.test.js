@@ -10,7 +10,9 @@ describe("withCatalogSource", () => {
   });
 
   test("áp dụng cho www.sklight.vn", () => {
-    expect(withCatalogSource("https://www.sklight.vn/a")).toBe("https://www.sklight.vn/a?nguon=catalog");
+    expect(withCatalogSource("https://www.sklight.vn/a")).toBe(
+      "https://www.sklight.vn/a?nguon=catalog",
+    );
   });
 
   test("giữ query sẵn có và #hash", () => {
@@ -20,14 +22,20 @@ describe("withCatalogSource", () => {
   });
 
   test("không thêm trùng khi đã có nguon", () => {
-    expect(withCatalogSource("https://sklight.vn/p?nguon=catalog")).toBe("https://sklight.vn/p?nguon=catalog");
-    expect(withCatalogSource("https://sklight.vn/p?nguon=khac")).toBe("https://sklight.vn/p?nguon=khac");
+    expect(withCatalogSource("https://sklight.vn/p?nguon=catalog")).toBe(
+      "https://sklight.vn/p?nguon=catalog",
+    );
+    expect(withCatalogSource("https://sklight.vn/p?nguon=khac")).toBe(
+      "https://sklight.vn/p?nguon=khac",
+    );
   });
 
   test("không áp dụng cho catalog.sklight.vn và tên miền khác", () => {
     expect(withCatalogSource("https://catalog.sklight.vn/x")).toBe("https://catalog.sklight.vn/x");
     expect(withCatalogSource("https://notsklight.vn/x")).toBe("https://notsklight.vn/x");
-    expect(withCatalogSource("https://sklight.vn.evil.com/x")).toBe("https://sklight.vn.evil.com/x");
+    expect(withCatalogSource("https://sklight.vn.evil.com/x")).toBe(
+      "https://sklight.vn.evil.com/x",
+    );
   });
 
   test("URL lỗi hoặc rỗng trả về nguyên vẹn", () => {

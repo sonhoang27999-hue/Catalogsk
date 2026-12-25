@@ -36,7 +36,10 @@ export default function Video360Viewer({ url, onError }: Props) {
     video.src = url;
     videoRef.current = video;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: false,
+      powerPreference: "high-performance",
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -46,7 +49,12 @@ export default function Video360Viewer({ url, onError }: Props) {
     host.appendChild(canvas);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, host.clientWidth / Math.max(1, host.clientHeight), 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      host.clientWidth / Math.max(1, host.clientHeight),
+      0.1,
+      100,
+    );
     const geometry = new THREE.SphereGeometry(10, 64, 32);
     geometry.scale(-1, 1, 1);
     const texture = new THREE.VideoTexture(video);
@@ -104,7 +112,13 @@ export default function Video360Viewer({ url, onError }: Props) {
         pinch = d;
         return;
       }
-      look = dragToLook(look, e.clientX - prev.x, e.clientY - prev.y, camera.fov, host.clientHeight);
+      look = dragToLook(
+        look,
+        e.clientX - prev.x,
+        e.clientY - prev.y,
+        camera.fov,
+        host.clientHeight,
+      );
       dirty = true;
     };
     const up = (e: PointerEvent) => {
@@ -139,7 +153,10 @@ export default function Video360Viewer({ url, onError }: Props) {
       setReady(true);
       dirty = true;
     };
-    const onFail = () => errorRef.current?.("Không phát được video 360° trên thiết bị này. Hãy thử Chrome hoặc Safari mới nhất.");
+    const onFail = () =>
+      errorRef.current?.(
+        "Không phát được video 360° trên thiết bị này. Hãy thử Chrome hoặc Safari mới nhất.",
+      );
     video.addEventListener("play", onPlay);
     video.addEventListener("pause", onPause);
     video.addEventListener("loadeddata", onReady);
@@ -190,17 +207,35 @@ export default function Video360Viewer({ url, onError }: Props) {
     setMuted(v.muted);
   };
 
-  const btn = "grid size-9 place-items-center rounded-full bg-background/80 text-foreground backdrop-blur";
+  const btn =
+    "grid size-9 place-items-center rounded-full bg-background/80 text-foreground backdrop-blur";
   return (
-    <div ref={hostRef} className="absolute inset-0 bg-black" data-video360 data-ready={ready ? "true" : "false"}>
+    <div
+      ref={hostRef}
+      className="absolute inset-0 bg-black"
+      data-video360
+      data-ready={ready ? "true" : "false"}
+    >
       {!ready ? (
-        <p className="pointer-events-none absolute inset-0 z-[1] grid place-items-center text-xs text-white/80">Đang tải video 360°…</p>
+        <p className="pointer-events-none absolute inset-0 z-[1] grid place-items-center text-xs text-white/80">
+          Đang tải video 360°…
+        </p>
       ) : null}
       <div className="absolute bottom-2 left-2 z-10 flex items-center gap-2">
-        <button type="button" onClick={togglePlay} aria-label={playing ? "Tạm dừng" : "Phát"} className={btn}>
+        <button
+          type="button"
+          onClick={togglePlay}
+          aria-label={playing ? "Tạm dừng" : "Phát"}
+          className={btn}
+        >
           {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
         </button>
-        <button type="button" onClick={toggleMute} aria-label={muted ? "Bật tiếng" : "Tắt tiếng"} className={btn}>
+        <button
+          type="button"
+          onClick={toggleMute}
+          aria-label={muted ? "Bật tiếng" : "Tắt tiếng"}
+          className={btn}
+        >
           {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
         </button>
       </div>

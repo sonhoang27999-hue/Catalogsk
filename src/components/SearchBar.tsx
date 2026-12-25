@@ -6,7 +6,11 @@ export function SearchBar({
   value,
   onChange,
   placeholder = "Tìm hãng xe, đời xe, năm SX, phụ kiện...",
-  onFocus, onKeyDown, expanded, controls, activeDescendant,
+  onFocus,
+  onKeyDown,
+  expanded,
+  controls,
+  activeDescendant,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -36,7 +40,9 @@ export function SearchBar({
         className="h-11 w-full appearance-none rounded-md border border-border bg-card pr-9 pl-9 text-sm outline-none placeholder:text-muted-foreground lux-search [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
-        <Button variant="ghost" size="icon"
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           aria-label="Xoá tìm kiếm"
           onClick={() => onChange("")}
